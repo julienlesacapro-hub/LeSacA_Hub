@@ -1,0 +1,95 @@
+{
+  "_aide": "Catalogue LeSacA Hub. Voir LISEZMOI.md, section « Ajouter un contenu ». Les empreintes de codes se calculent dans atelier.html.",
+  "miseAJour": "10/12/2026",
+  "sel": "lesaca-hub",
+  "editeur": "Dr Julien LESACA",
+  "confidentialite": "LeSacA Hub ne vous demande ni nom, ni adresse e-mail, ni numéro de sécurité sociale. L'application ne crée pas de compte.\n\n## Ce qui reste sur votre téléphone\n- La liste de vos parcours.\n- Les contenus que vous avez déjà ouverts (la coche verte).\n- Une copie des contenus pour les lire sans connexion.\n\n## Ce que voit le serveur\n- Votre code est vérifié sur le téléphone. Il n'est jamais envoyé au serveur.\n- Tous les téléphones téléchargent le même catalogue : le serveur ne sait pas quels parcours vous avez ouverts.\n- Comme pour tout site web, l'hébergeur enregistre des journaux techniques : adresse IP, fichiers demandés. Une vidéo se charge au moment où vous la lancez, sa demande apparaît donc dans ces journaux.\n\n## Tout effacer\nRetirez vos parcours depuis leur page, ou désinstallez l'application.",
+  "parcours": [
+    {
+      "id": "plongee-n1",
+      "titre": "Physique de la plongée",
+      "sousTitre": "Plongeur Niveau 1",
+      "resume": "Pression, volumes, flottabilité et gaz dissous, expliqués par Hippocampy.",
+      "description": "Un module animé pour comprendre ce qui se passe sous l'eau, sans calcul compliqué.",
+      "codes": [
+        "100f4ddb972e06b878cb36c7b250b0b6182da3507fc2a79351c61febe00f044f"
+      ],
+      "contenus": [
+        {
+          "type": "texte",
+          "titre": "Avant de commencer",
+          "duree": "1 min",
+          "texte": "Ce module suit le programme du plongeur Niveau 1 (PE20) : 5 chapitres, puis un quiz de 11 questions.\n\n- Hippocampy vous guide bulle après bulle. Touchez **Suivant** pour avancer.\n- Manipulez les animations : curseurs, boutons, ballon, gilet.\n- Tournez votre téléphone à l'horizontale pour agrandir les animations.\n- Le bouton **Sources** du module liste les références et les simplifications assumées."
+        },
+        {
+          "type": "module",
+          "titre": "Les lois physiques de la plongée",
+          "fichier": "content/plongee-n1/hippocampy-physique-plongee.html",
+          "duree": "5 chapitres et un quiz",
+          "ressources": [
+            "fonts/nunito.css",
+            "fonts/nunito-latin-600-normal.woff2",
+            "fonts/nunito-latin-ext-600-normal.woff2",
+            "fonts/nunito-latin-700-normal.woff2",
+            "fonts/nunito-latin-ext-700-normal.woff2",
+            "fonts/nunito-latin-800-normal.woff2",
+            "fonts/nunito-latin-ext-800-normal.woff2",
+            "fonts/nunito-latin-900-normal.woff2",
+            "fonts/nunito-latin-ext-900-normal.woff2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bienvenue",
+      "ouvert": true,
+      "titre": "Bienvenue",
+      "sousTitre": "Mode d'emploi",
+      "resume": "Ajouter un parcours, retrouver vos contenus, protéger vos données.",
+      "description": "Tout ce qu'il faut savoir pour utiliser LeSacA Hub.",
+      "contenus": [
+        {
+          "type": "texte",
+          "titre": "Comment ça marche",
+          "duree": "1 min",
+          "texte": "LeSacA Hub rassemble les fiches, images, vidéos et modules interactifs que votre médecin vous conseille.\n\n## Ajouter un parcours\n- Votre médecin vous remet une carte avec un QR code et un code écrit à côté.\n- Visez le QR code avec l'appareil photo de votre téléphone, puis touchez le lien qui apparaît : LeSacA Hub s'ouvre et ajoute le parcours.\n- Sans QR code, touchez **Ajouter un parcours** sur l'écran d'accueil et tapez le code de la carte.\n\n## Retrouver vos contenus\nVos parcours restent dans votre sac, sur l'écran d'accueil. Une coche verte marque les contenus déjà vus.\n\nLes textes, images et modules restent lisibles sans connexion après une première ouverture. Les vidéos demandent une connexion.\n\n## Important\nCes contenus complètent la consultation, ils ne la remplacent pas. En cas de doute sur votre santé, appelez votre médecin. En cas d'urgence, appelez le 15 ou le 112."
+        },
+        {
+          "type": "image",
+          "titre": "À quoi ressemble votre carte",
+          "fichier": "content/bienvenue/carte-exemple.png",
+          "alt": "Carte LeSacA Hub : nom du parcours, code de 12 caractères et QR code",
+          "legende": "Carte d'exemple : son code n'ouvre aucun parcours."
+        },
+        {
+          "type": "animation",
+          "titre": "Scanner le QR code",
+          "fichier": "content/bienvenue/scanner-le-code.gif",
+          "alt": "Un téléphone vise le QR code de la carte, puis affiche « Parcours ajouté »",
+          "legende": "Ouvrez l'appareil photo, visez le QR code, puis touchez le lien qui apparaît."
+        },
+        {
+          "type": "video",
+          "titre": "Le sac s'ouvre",
+          "fichier": "content/bienvenue/bienvenue.mp4",
+          "affiche": "content/bienvenue/bienvenue-affiche.jpg",
+          "duree": "5 s",
+          "legende": "Exemple de vidéo : l'animation du logo, sans son."
+        },
+        {
+          "type": "texte",
+          "titre": "Vos données",
+          "duree": "1 min",
+          "texte": "LeSacA Hub ne vous demande ni nom, ni adresse e-mail, ni numéro de sécurité sociale. L'application ne crée pas de compte.\n\n- La liste de vos parcours et les contenus déjà vus restent enregistrés sur ce téléphone.\n- Tous les téléphones téléchargent le même catalogue : le serveur ne sait pas quels parcours vous avez ouverts.\n- Comme tout site web, l'hébergeur garde des journaux techniques (adresse IP, fichiers demandés).\n- Pour tout effacer, retirez vos parcours ou désinstallez l'application."
+        },
+        {
+          "type": "lien",
+          "titre": "Mon espace santé",
+          "url": "https://www.monespacesante.fr",
+          "description": "Le carnet de santé numérique officiel : vos documents de santé et une messagerie sécurisée avec vos soignants.",
+          "bouton": "Ouvrir Mon espace santé"
+        }
+      ]
+    }
+  ]
+}

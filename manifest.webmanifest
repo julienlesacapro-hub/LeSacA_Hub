@@ -1,0 +1,22 @@
+{
+  "name": "LeSacA Hub",
+  "short_name": "LeSacA Hub",
+  "description": "Les fiches, vidéos et modules d'information que votre médecin vous recommande.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1A5596",
+  "theme_color": "#1A5596",
+  "categories": ["medical", "education", "health"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/monochrome-432.png", "sizes": "432x432", "type": "image/png", "purpose": "monochrome" }
+  ]
+}

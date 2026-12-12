@@ -1,0 +1,1815 @@
+<!doctype html>
+<!-- LeSacA Hub · © 2026 Dr LESACA Julien. Tous droits réservés. Voir LICENSE. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hippocampy · Physique de la plongée</title>
+<link href="../../fonts/nunito.css" rel="stylesheet">
+<style>
+:root {
+  --deep:#04203A; --sea:#0B4A75; --sea2:#0E6390; --foam:#E8F7FF;
+  --card:#FFFFFF; --ink:#0F2438; --muted:#5A7088; --line:#D8E4EE;
+  --accent:#FF8A2B; --accent-d:#E06C10; --teal:#13B5A6; --teal-d:#0C8C80;
+  --ok:#22A06B; --ko:#E5484D; --warn:#F5A524;
+  --n2:#7C8CFF; --o2:#3DD68C; --air:#9FD8FF; --water:#1C6FA8;
+  --radius:18px; --shadow:0 10px 30px rgba(2,20,40,.25);
+  --font:'Nunito','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; }
+body {
+  font-family:var(--font); color:var(--ink);
+  background:radial-gradient(1200px 600px at 20% -10%, #1784B8 0%, transparent 60%),
+             linear-gradient(180deg, #0C5A8A 0%, #073457 55%, #021A2E 100%);
+  background-attachment:fixed; min-height:100vh; overflow-x:hidden;
+}
+button { font-family:inherit; cursor:pointer; }
+.bg-bubbles { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.bg-bubbles span { position:absolute; bottom:-30px; border-radius:50%; border:2px solid rgba(255,255,255,.25); background:rgba(255,255,255,.06); animation:rise linear infinite; }
+@keyframes rise { to { transform:translateY(-115vh) translateX(20px); opacity:.2; } }
+
+/* ---------- layout ---------- */
+.app { position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:14px 16px 24px; display:flex; flex-direction:column; gap:12px; min-height:100vh; }
+.topbar { display:flex; align-items:center; gap:12px; color:#fff; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:900; font-size:18px; letter-spacing:.2px; }
+.brand-hippo { width:30px; height:52px; }
+.brand small { display:block; font-weight:600; font-size:12px; opacity:.8; letter-spacing:.3px; }
+.topbar .spacer { flex:1; }
+.chap-label { font-weight:800; font-size:14px; background:rgba(255,255,255,.12); padding:6px 12px; border-radius:999px; white-space:nowrap; }
+.iconbtn { display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; border-radius:12px; padding:8px 12px; font-weight:700; font-size:14px; }
+.iconbtn:hover { background:rgba(255,255,255,.18); }
+.iconbtn svg { width:18px; height:18px; }
+
+.stage { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:14px; flex:1; }
+.scene-wrap { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; min-height:0; align-self:start; }
+.scene { position:relative; aspect-ratio:16/10; width:100%; background:linear-gradient(180deg,#D9F2FF 0%,#BFE6FB 100%); }
+.scene > svg.main { width:100%; height:100%; display:block; position:absolute; inset:0; }
+.controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:12px 16px; border-top:1px solid var(--line); background:#F6FAFD; min-height:62px; }
+.controls:empty { display:none; }
+.ctl-group { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ctl-label { font-size:13px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+.btn { border:none; border-radius:12px; padding:10px 14px; font-weight:800; font-size:15px; background:#E7F0F7; color:var(--ink); transition:transform .08s, background .2s, box-shadow .2s; }
+.btn:hover { background:#D6E6F2; }
+.btn:active { transform:translateY(1px); }
+.btn.primary { background:var(--accent); color:#fff; box-shadow:0 4px 0 var(--accent-d); }
+.btn.primary:hover { background:#FF9B47; }
+.btn.teal { background:var(--teal); color:#fff; box-shadow:0 4px 0 var(--teal-d); }
+.btn.teal:hover { background:#1FC7B7; }
+.btn.danger { background:var(--ko); color:#fff; box-shadow:0 4px 0 #B8333A; }
+.btn.sel { outline:3px solid var(--accent); outline-offset:1px; }
+.btn:disabled { opacity:.45; cursor:default; }
+.btn.small { padding:7px 10px; font-size:14px; }
+.seg { display:inline-flex; background:#E7F0F7; border-radius:12px; padding:3px; }
+.seg button { border:none; background:transparent; padding:8px 12px; border-radius:9px; font-weight:800; font-size:14px; color:var(--muted); }
+.seg button.on { background:#fff; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.12); }
+input[type=range] { accent-color:var(--accent); width:220px; max-width:100%; height:28px; }
+.readout { font-weight:900; font-size:16px; min-width:64px; }
+.pulse { animation:pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,138,43,.55); } 50% { box-shadow:0 0 0 10px rgba(255,138,43,0); } }
+
+/* ---------- narrateur ---------- */
+.narrator { display:flex; flex-direction:column; gap:10px; min-height:0; }
+.bubble { position:relative; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 18px 14px; font-size:18px; line-height:1.5; font-weight:600; }
+.bubble::after { content:''; position:absolute; left:46px; bottom:-14px; border:14px solid transparent; border-top-color:#fff; border-bottom:0; }
+.bubble .badge { display:inline-block; font-size:13px; font-weight:900; padding:3px 10px; border-radius:999px; margin-bottom:8px; color:#fff; }
+.bubble .badge.ok { background:var(--ok); }
+.bubble .badge.ko { background:var(--ko); }
+.bubble-text { min-height:110px; }
+.bubble-text.enter { animation:bubbleIn .35s ease-out; }
+@keyframes bubbleIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+.bubble-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:13px; color:var(--muted); font-weight:700; }
+.bubble-tools .tbtn { border:none; background:#EEF4F9; border-radius:9px; padding:6px 9px; display:inline-flex; align-items:center; gap:5px; font-weight:800; font-size:13px; color:var(--ink); }
+.bubble-tools .tbtn svg { width:16px; height:16px; }
+.voice-state { margin-left:auto; display:flex; align-items:center; gap:6px; }
+.voice-dot { width:9px; height:9px; border-radius:50%; background:#B8C7D4; }
+.voice-dot.on { background:var(--ok); animation:pulse 1.2s infinite; }
+.hint { margin-top:8px; font-size:14px; font-weight:800; color:var(--accent-d); display:flex; gap:6px; align-items:flex-start; }
+.hint::before { content:'➜'; }
+.narrator .hippo { height:clamp(150px, 34vh, 290px); width:100%; max-width:220px; margin:4px 0 0 0; align-self:flex-start; filter:drop-shadow(0 10px 14px rgba(0,0,0,.25)); }
+
+/* ---------- navigation ---------- */
+.navbar { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.1); border-radius:16px; padding:10px 12px; color:#fff; }
+.navbar .btn { min-width:130px; }
+.dots { flex:1; display:flex; justify-content:center; gap:7px; flex-wrap:wrap; }
+.dots i { width:11px; height:11px; border-radius:50%; background:rgba(255,255,255,.3); display:block; transition:all .2s; }
+.dots i.done { background:rgba(255,255,255,.75); }
+.dots i.cur { background:var(--accent); transform:scale(1.35); }
+
+/* ---------- menu ---------- */
+.menu { position:absolute; inset:0; overflow:auto; padding:22px; background:linear-gradient(180deg,#E9F8FF,#CFEFFF); }
+.menu h1 { margin:0 0 4px; font-size:28px; font-weight:900; color:var(--deep); }
+.menu p.sub { margin:0 0 16px; color:var(--muted); font-weight:700; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+.card { text-align:left; border:2px solid transparent; background:#fff; border-radius:16px; padding:14px; box-shadow:0 4px 14px rgba(4,32,58,.1); display:flex; flex-direction:column; gap:6px; transition:transform .15s, border-color .15s; }
+.card:hover { transform:translateY(-3px); border-color:var(--accent); }
+.card .num { font-size:12px; font-weight:900; color:#fff; background:var(--c,var(--sea2)); width:max-content; padding:3px 9px; border-radius:999px; }
+.card h3 { margin:0; font-size:18px; font-weight:900; }
+.card .law { font-size:13px; font-weight:800; color:var(--c,var(--sea2)); }
+.card p { margin:0; font-size:14px; color:var(--muted); font-weight:600; line-height:1.4; }
+.card .tag { font-size:11px; font-weight:900; color:#8A5300; background:#FFF1D6; padding:2px 8px; border-radius:999px; width:max-content; }
+.card .check { font-size:12px; font-weight:900; color:var(--ok); }
+
+/* ---------- recap ---------- */
+.overlay-card { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(560px,92%); background:#fff; border-radius:18px; box-shadow:0 20px 50px rgba(2,20,40,.35); padding:22px 24px; animation:popIn .4s ease-out; }
+@keyframes popIn { from { opacity:0; transform:translate(-50%,-46%) scale(.96); } to { opacity:1; transform:translate(-50%,-50%); } }
+.overlay-card h2 { margin:0 0 12px; font-size:22px; font-weight:900; display:flex; align-items:center; gap:10px; }
+.overlay-card ul { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:9px; }
+.overlay-card li { display:flex; gap:10px; align-items:flex-start; font-weight:700; font-size:16px; line-height:1.4; }
+.overlay-card li::before { content:''; flex:0 0 22px; height:22px; border-radius:50%; background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; margin-top:1px; }
+.scene.dim > svg.main { filter:blur(2px) saturate(.7); opacity:.6; }
+
+/* ---------- quiz ---------- */
+.quiz { position:absolute; inset:0; overflow:auto; padding:24px; background:linear-gradient(180deg,#F1FAFF,#DDF1FC); display:flex; flex-direction:column; gap:14px; }
+.quiz .qhead { display:flex; justify-content:space-between; align-items:center; font-weight:900; color:var(--muted); font-size:14px; }
+.quiz .qbar { height:8px; background:#D2E5F2; border-radius:99px; overflow:hidden; }
+.quiz .qbar i { display:block; height:100%; background:var(--accent); transition:width .4s; }
+.quiz h2 { margin:0; font-size:22px; font-weight:900; line-height:1.35; }
+.quiz .opts { display:flex; flex-direction:column; gap:10px; }
+.quiz .opt { text-align:left; border:2px solid #CFE0EC; background:#fff; border-radius:14px; padding:13px 16px; font-size:17px; font-weight:700; color:var(--ink); display:flex; gap:12px; align-items:center; }
+.quiz .opt:hover:not(:disabled) { border-color:var(--accent); }
+.quiz .opt b { flex:0 0 30px; height:30px; border-radius:50%; background:#E7F0F7; display:grid; place-items:center; font-size:14px; }
+.quiz .opt.good { border-color:var(--ok); background:#E8F8F0; }
+.quiz .opt.good b { background:var(--ok); color:#fff; }
+.quiz .opt.bad { border-color:var(--ko); background:#FDECEC; }
+.quiz .opt.bad b { background:var(--ko); color:#fff; }
+.quiz .opt:disabled { cursor:default; }
+.quiz .final { text-align:center; margin:auto; display:flex; flex-direction:column; align-items:center; gap:10px; }
+.quiz .final .score { font-size:64px; font-weight:900; color:var(--accent); line-height:1; }
+.quiz .final p { font-weight:700; color:var(--muted); margin:0; max-width:420px; }
+
+/* ---------- modales ---------- */
+.modal { position:fixed; inset:0; background:rgba(2,16,30,.6); display:none; align-items:center; justify-content:center; z-index:50; padding:16px; }
+.modal.open { display:flex; }
+.modal-box { background:#fff; border-radius:18px; max-width:720px; width:100%; max-height:86vh; overflow:auto; padding:22px 24px; box-shadow:var(--shadow); }
+.modal-box h2 { margin:0 0 6px; font-size:22px; font-weight:900; }
+.modal-box h3 { margin:16px 0 6px; font-size:16px; font-weight:900; }
+.modal-box p, .modal-box li { font-size:15px; line-height:1.5; color:#24394F; }
+.modal-box ol { padding-left:20px; }
+.modal-box a { color:var(--sea2); font-weight:700; word-break:break-word; }
+.modal-box .close { float:right; }
+.modal-box label { display:flex; gap:10px; align-items:flex-start; font-weight:700; margin:10px 0; font-size:15px; }
+.modal-box code { background:#EEF4F9; padding:1px 6px; border-radius:6px; font-size:14px; }
+.note { font-size:13px; color:var(--muted); font-weight:600; }
+
+/* ---------- SVG scène ---------- */
+.svg-lbl { font-family:var(--font); font-weight:800; fill:var(--ink); }
+.svg-lbl.w { fill:#fff; }
+.svg-big { font-family:var(--font); font-weight:900; }
+.tick { font-family:var(--font); font-size:14px; font-weight:800; fill:#fff; }
+.pop { animation:svgPop .5s ease-out; transform-box:fill-box; transform-origin:center; }
+@keyframes svgPop { from { transform:scale(.6); opacity:0; } to { transform:scale(1); opacity:1; } }
+.bub { fill:rgba(255,255,255,.55); stroke:rgba(255,255,255,.9); stroke-width:1.2; }
+
+/* ---------- accueil ---------- */
+.welcome { position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; padding:16px; background:radial-gradient(900px 500px at 50% 0%, #1A8CC4, transparent 70%), linear-gradient(180deg,#0A5486,#031D33); }
+.welcome.hide { display:none; }
+.welcome-in { display:flex; align-items:center; gap:28px; max-width:860px; color:#fff; }
+.welcome .hippo { width:230px; height:420px; flex:0 0 auto; }
+.welcome h1 { font-size:44px; line-height:1.05; margin:0 0 10px; font-weight:900; }
+.welcome h1 span { color:#FFB066; }
+.welcome p { font-size:18px; line-height:1.5; font-weight:600; opacity:.92; margin:0 0 18px; }
+.welcome .meta { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
+.welcome .meta span { background:rgba(255,255,255,.14); border-radius:999px; padding:6px 12px; font-size:14px; font-weight:800; }
+.welcome .btn.primary { font-size:20px; padding:14px 26px; }
+
+@media (max-width: 900px) {
+  .stage { grid-template-columns:1fr; align-content:start; }
+  .narrator { flex-direction:row; align-items:flex-end; gap:6px; }
+  .narrator .hippo { order:-1; flex:0 0 78px; height:140px; width:78px; }
+  .bubble { flex:1; font-size:16px; padding:14px; }
+  .bubble::after { left:-12px; bottom:28px; border:12px solid transparent; border-right-color:#fff; border-left:0; }
+  .bubble-text { min-height:0; }
+  .chap-label { display:none; }
+  .brand small { display:none; }
+  .navbar .btn { min-width:0; }
+  .welcome-in { flex-direction:column; text-align:center; gap:6px; }
+  .welcome .hippo { width:120px; height:210px; }
+  .welcome h1 { font-size:32px; }
+  .welcome .meta { justify-content:center; }
+}
+@media (max-width: 560px) {
+  .app { padding:10px 10px 16px; }
+  .iconbtn span { display:none; }
+  .controls { padding:10px; gap:8px; }
+  .btn { font-size:14px; padding:9px 11px; }
+  input[type=range] { width:150px; }
+  .menu { padding:14px; }
+  .menu h1 { font-size:22px; }
+  .quiz { padding:14px; }
+  .quiz h2 { font-size:18px; }
+  .quiz .opt { font-size:15px; padding:10px 12px; }
+  .overlay-card { padding:16px; }
+  .overlay-card li { font-size:14px; }
+}
+
+.rotate-tip { display:none; color:#fff; font-size:13px; font-weight:800; background:rgba(255,255,255,.12); border-radius:12px; padding:8px 12px; }
+@media (max-width: 560px) and (orientation: portrait) { .rotate-tip { display:block; } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .app { padding:6px 10px; gap:6px; }
+  .brand small, .chap-label { display:none; }
+  .brand-hippo { height:36px; width:22px; }
+  .stage { grid-template-columns:minmax(0,1fr) 240px; }
+  .narrator { flex-direction:column; align-items:stretch; }
+  .narrator .hippo { display:none; }
+  .bubble { font-size:14px; padding:10px 12px; }
+  .bubble::after { display:none; }
+  .bubble-text { min-height:0; }
+  .scene { aspect-ratio:auto; height:calc(100vh - 170px); min-height:200px; }
+  .controls { padding:6px 10px; min-height:0; gap:6px 10px; }
+  .btn { padding:7px 10px; font-size:13px; }
+  .seg button { padding:6px 8px; font-size:12px; }
+  .navbar { padding:5px 8px; }
+  .welcome .hippo { width:90px; height:160px; }
+  .welcome h1 { font-size:26px; }
+  .welcome p { font-size:15px; margin-bottom:10px; }
+  .welcome-in { flex-direction:row; text-align:left; }
+}
+
+/* ===== Hippocampy ===== */
+.hippo { --hb:#FF9A3C; --hbs:#D9661F; --hbelly:#FFD39A; --hfin:#FFC861; position:relative; }
+.hippo-svg { width:100%; height:100%; display:block; overflow:visible; }
+.hippo .h-all { transform-origin:120px 160px; animation:hFloat 3.6s ease-in-out infinite; }
+.hippo .h-body { fill:var(--hb); stroke:var(--hbs); stroke-width:2.2; stroke-linejoin:round; }
+.hippo .h-ring { stroke-width:1.6; }
+.hippo .h-belly { fill:var(--hbelly); }
+.hippo .h-stripe { fill:none; stroke:var(--hbs); stroke-width:1.6; opacity:.35; stroke-linecap:round; }
+.hippo .h-fin { fill:var(--hfin); stroke:var(--hbs); stroke-width:1.8; opacity:.95; }
+.hippo .h-finrib { fill:none; stroke:var(--hbs); stroke-width:1.2; opacity:.55; stroke-linecap:round; }
+.hippo .h-dorsal { transform-origin:88px 143px; animation:hFin .45s ease-in-out infinite alternate; }
+.hippo .h-pect { transform-origin:100px 104px; animation:hFin .35s ease-in-out infinite alternate; }
+.hippo .h-cheek { fill:#FF5E7E; opacity:.35; }
+.hippo .h-mouth { fill:#7A2E10; transform-origin:186px 87px; transform:scale(1,.45); transition:transform .1s; }
+.hippo.talking .h-mouth { animation:hTalk .22s ease-in-out infinite alternate; }
+.hippo .h-strap { fill:none; stroke:#22324A; stroke-width:5; stroke-linecap:round; }
+.hippo .h-maskframe { fill:#22324A; }
+.hippo .h-glint { stroke:#fff; stroke-width:2.4; stroke-linecap:round; opacity:.9; }
+.hippo .h-eyewhite { fill:#fff; stroke:var(--hbs); stroke-width:1.6; }
+.hippo .h-lid { fill:var(--hb); transform-origin:122px 57px; transform:scaleY(0); animation:hBlink 4.8s infinite; }
+.hippo .h-brow { fill:none; stroke:#7A2E10; stroke-width:3; stroke-linecap:round; transform-origin:122px 54px; transition:transform .3s; }
+.hippo .h-pupil { transition:transform .3s; }
+.hippo[data-mood="worried"] .h-brow { transform:rotate(-14deg) translateY(2px); }
+.hippo[data-mood="worried"] .h-pupil { transform:translate(-2px,1px); }
+.hippo[data-mood="think"] .h-brow { transform:rotate(10deg) translateY(-2px); }
+.hippo[data-mood="think"] .h-pupil { transform:translate(1px,-3px); }
+.hippo[data-mood="happy"] .h-brow { transform:translateY(-3px); }
+.hippo[data-mood="wow"] .h-brow { transform:translateY(-6px); }
+.hippo[data-mood="wow"] .h-mouth { transform:scale(1.5,1.4); }
+.hippo.bounce .h-all { animation:hBounce .6s ease-out, hFloat 3.6s ease-in-out .6s infinite; }
+@keyframes hFloat { 0%,100% { transform:translateY(0) rotate(-1.5deg); } 50% { transform:translateY(-8px) rotate(1.5deg); } }
+@keyframes hFin { from { transform:scaleX(1); } to { transform:scaleX(.78); } }
+@keyframes hTalk { from { transform:scale(1,.45); } to { transform:scale(1.35,1.5); } }
+@keyframes hBlink { 0%,93%,100% { transform:scaleY(0); } 95.5% { transform:scaleY(1); } }
+@keyframes hBounce { 0% { transform:translateY(0) scale(1); } 30% { transform:translateY(-18px) scale(1.04); } 60% { transform:translateY(2px) scale(.98); } 100% { transform:translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .hippo .h-all, .hippo .h-dorsal, .hippo .h-pect, .hippo .h-lid { animation:none; }
+}
+
+/* ===== Animations des scènes ===== */
+.d-bub { animation:dBub 2.4s ease-in infinite; opacity:0; }
+@keyframes dBub { 0% { transform:translate(0,0); opacity:0; } 12% { opacity:1; } 100% { transform:translate(10px,-70px); opacity:0; } }
+.diver .d-gilet { transform-box:fill-box; transform-origin:center; transition:transform .25s; }
+.breath { transform-box:fill-box; transform-origin:center bottom; animation:breath 3s ease-in-out infinite; }
+@keyframes breath { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
+.shake { animation:shake .35s linear infinite; transform-box:fill-box; transform-origin:center; }
+@keyframes shake { 0%,100% { transform:translate(0,0); } 25% { transform:translate(-2px,1px); } 75% { transform:translate(2px,-1px); } }
+.blink-red { animation:blinkRed .8s ease-in-out infinite; }
+@keyframes blinkRed { 50% { opacity:.35; } }
+.dimmed { opacity:.35; transition:opacity .4s; }
+.focused { opacity:1; transition:opacity .4s; }
+.status-pill { font-family:var(--font); font-weight:900; }
+
+</style>
+</head>
+<body>
+<div class="bg-bubbles" aria-hidden="true"></div>
+
+<div class="welcome">
+  <div class="welcome-in">
+    <div id="welcome-hippo"></div>
+    <div>
+      <h1>Les lois physiques<br>de la plongée <span>avec Hippocampy</span></h1>
+      <p>Pression, volumes, flottabilité, gaz dissous : un module animé pour comprendre ce qui se passe sous l'eau, sans calcul compliqué.</p>
+      <div class="meta"><span>Niveau 1 · PE20</span><span>5 chapitres + quiz</span><span>Animations à manipuler</span></div>
+      <button class="btn primary" id="start" type="button">Plonger avec Hippocampy</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div id="brand-hippo" class="brand-hippo"></div><div>Hippocampy<small>Physique de la plongée · 2026 Dr LESACA Julien - Tous droits réservés</small></div></div>
+    <div class="spacer"></div>
+    <div class="chap-label">Bienvenue</div>
+    <button class="iconbtn" id="btn-menu" type="button" title="Sommaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Sommaire</span></button>
+    <button class="iconbtn" id="btn-voice" type="button" title="Réglages de la voix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Voix</span></button>
+    <button class="iconbtn" id="btn-src" type="button" title="Sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg><span>Sources</span></button>
+  </header>
+
+  <div class="rotate-tip">Astuce : tourne ton téléphone à l'horizontale pour agrandir les animations.</div>
+  <main class="stage">
+    <section class="scene-wrap" aria-label="Animation">
+      <div class="scene" id="scene"></div>
+      <div class="controls" id="controls"></div>
+    </section>
+    <aside class="narrator">
+      <div class="bubble" aria-live="polite">
+        <div class="bubble-text"></div>
+        <div class="bubble-tools">
+          <button class="tbtn" id="replay" type="button" title="Réécouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Réécouter</button>
+          <button class="tbtn" id="mute" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg><span class="mlbl">Couper le son</span></button>
+          <span class="bubble-id"></span>
+          <span class="voice-state"><i class="voice-dot"></i><span class="voice-txt"></span></span>
+        </div>
+      </div>
+      <div id="hippo"></div>
+    </aside>
+  </main>
+
+  <nav class="navbar" aria-label="Navigation">
+    <button class="btn" id="prev" type="button">‹ Précédent</button>
+    <div class="dots" aria-hidden="true"></div>
+    <button class="btn primary" id="next" type="button"><span class="lbl">Suivant</span> ›</button>
+  </nav>
+</div>
+
+<div class="modal" id="m-src" role="dialog" aria-label="Sources">
+  <div class="modal-box">
+    <button class="btn small close" type="button">Fermer</button>
+    <h2>Sources et simplifications</h2>
+    <p class="note">Contenu vérifié le 14 octobre 2026.</p>
+    <h3>Sources</h3>
+    <ol id="src-list"></ol>
+    <h3>Simplifications assumées</h3>
+    <ul>
+      <li>« 1 bar tous les 10 m » est un arrondi : la NOAA indique 1 atmosphère tous les 10,06 m d'eau de mer.</li>
+      <li>L'air est arrondi à 4/5 d'azote et 1/5 d'oxygène : l'argon (environ 1 %) est compté avec l'azote.</li>
+      <li>Les simulations (flottabilité, consommation, azote dans les tissus, oreilles, poumons) utilisent des valeurs illustratives choisies pour montrer les tendances. Elles ne remplacent ni une table, ni un ordinateur de plongée, ni l'enseignement d'un moniteur.</li>
+      <li>Consommation : hypothèse de 20 L/min en surface et d'une bouteille de 12 L gonflée à 200 bars.</li>
+      <li>La bouteille de soda est une analogie pédagogique.</li>
+      <li>La loi de Dalton dépasse le programme N1 : le manuel FFESSM du Niveau 1 présente la physique sans calcul et ne nomme pas cette loi.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="modal" id="m-voice" role="dialog" aria-label="Réglages de la voix">
+  <div class="modal-box">
+    <button class="btn small close" type="button">Fermer</button>
+    <h2>Voix d'Hippocampy</h2>
+    <label><input type="checkbox" id="opt-rec" checked> Lire les enregistrements du dossier <code>audio/</code></label>
+    <label><input type="checkbox" id="opt-tts"> Utiliser la voix de synthèse du navigateur quand un enregistrement manque <span class="note" id="tts-note"></span></label>
+    <label><input type="checkbox" id="opt-ids"> Afficher l'identifiant de chaque bulle (pratique pour enregistrer)</label>
+    <h3>Ajouter ta propre voix</h3>
+    <ol>
+      <li>Crée un dossier <code>audio</code> à côté de ce fichier HTML.</li>
+      <li>Enregistre chaque bulle en MP3 et nomme le fichier avec l'identifiant de la bulle : <code>intro-01.mp3</code>, <code>p-01.mp3</code>, <code>q05.mp3</code>…</li>
+      <li>Rouvre le module : Hippocampy lit chaque enregistrement et bouge la bouche pendant la lecture. Une bulle sans fichier reste muette, ou passe en voix de synthèse si tu as coché l'option.</li>
+    </ol>
+    <p class="note">La liste complète des identifiants et des textes est fournie dans le script d'enregistrement livré avec ce module.</p>
+  </div>
+</div>
+
+<script>
+/* ===== Contenu pédagogique : chapitres, bulles, quiz =====
+   Chaque bulle a un identifiant (id). Pour ajouter la voix, enregistrez
+   un fichier audio/<id>.mp3 à côté de ce fichier HTML. */
+const fr = s => s.replace(/ ([:!?;»])/g, ' $1').replace(/« /g, '« ');
+
+const CHAPTERS = [
+  {
+    id: 'intro', title: 'Bienvenue', scene: 'menu',
+    steps: [
+      { id: 'intro-01', mood: 'happy', text: "Salut, moi c'est Hippocampy ! J'habite à 20 mètres sous la surface. Je vais te montrer les lois de physique qui comptent quand tu plonges." },
+      { id: 'intro-02', mood: 'think', text: "Pas de calcul compliqué : tu vas manipuler, observer et comprendre ce que vivent ton corps et ton matériel sous l'eau." },
+      { id: 'intro-03', mood: 'happy', text: "Choisis un chapitre, ou suis l'ordre avec le bouton Suivant. Commence par la pression : elle explique tout le reste." }
+    ]
+  },
+  {
+    id: 'pression', num: 1, title: 'La pression', law: 'La base de tout', color: '#1C6FA8', scene: 'pression',
+    desc: "Pourquoi tout change dès que tu t'enfonces sous la surface.",
+    steps: [
+      { id: 'p-01', mood: 'happy', act: { depth: 0, slider: false }, text: "En surface, tu portes déjà le poids de tout l'air au-dessus de toi. Au niveau de la mer, cette pression vaut environ 1 bar." },
+      { id: 'p-02', mood: 'happy', act: { slider: true }, hint: 'Déplace le curseur Profondeur', text: "Sous l'eau, la pression grimpe vite : environ 1 bar de plus tous les 10 mètres. Fais descendre le plongeur avec le curseur et regarde les chiffres." },
+      { id: 'p-03', mood: 'wow', act: { slider: true, goTo: 20, marks: true }, text: "À 10 mètres, la pression atteint 2 bars : le double de la surface. À 20 mètres, ta limite de plongeur Niveau 1, elle atteint 3 bars." },
+      { id: 'p-04', mood: 'think', act: { slider: true, focusAbs: true, marks: true }, text: "On parle de pression absolue : la pression de l'air plus celle de l'eau. C'est elle qui appuie sur ton corps et sur tous les gaz que tu emportes." },
+      { id: 'p-fin', mood: 'happy', recap: [
+          "En surface, la pression vaut environ 1 bar.",
+          "Sous l'eau, elle augmente d'environ 1 bar tous les 10 m.",
+          "À 10 m : 2 bars. À 20 m : 3 bars.",
+          "Pression absolue = pression de l'air + pression de l'eau."
+        ], text: "Relis l'essentiel avant de continuer. Ensuite, on regarde ce que la pression fait aux gaz." }
+    ]
+  },
+  {
+    id: 'mariotte', num: 2, title: 'Les gaz se compriment', law: 'Loi de Boyle-Mariotte', color: '#0FA597', scene: 'mariotte',
+    desc: "Volumes, oreilles, masque, poumons et consommation d'air.",
+    steps: [
+      { id: 'm-01', mood: 'happy', act: { mode: 'balloon', depth: 0 }, hint: "Déplace le curseur jusqu'à 20 m", text: "Voici un ballon gonflé en surface avec 6 litres d'air. Emmène-le au fond avec le curseur et observe sa taille." },
+      { id: 'm-02', mood: 'wow', act: { mode: 'balloon', table: true }, text: "Quand la pression double, le volume du gaz est divisé par deux. À 10 mètres, ton ballon ne fait plus que 3 litres. À 20 mètres, 2 litres. C'est la loi de Boyle-Mariotte." },
+      { id: 'm-03', mood: 'think', act: { mode: 'balloon', table: true, ascent: true, depth: 20 }, hint: 'Remonte le ballon vers la surface', text: "Fais-le remonter. Entre 20 et 10 mètres, son volume augmente de moitié. Entre 10 mètres et la surface, il double ! Les plus grosses variations se passent près de la surface." },
+      { id: 'm-04', mood: 'think', act: { mode: 'head', focus: 'ear' }, hint: 'Descends, puis appuie sur Équilibrer les oreilles', text: "Ton corps contient de l'air, lui aussi : dans tes oreilles, tes sinus et ton masque. À la descente, cet air se comprime et ton tympan se creuse vers l'intérieur. Descends, puis équilibre." },
+      { id: 'm-05', mood: 'happy', act: { mode: 'head', focus: 'ear' }, text: "Équilibre dès le début de la descente, et souvent. Avec la manœuvre de Valsalva, tu te pinces le nez et tu souffles doucement, bouche fermée. Si ça fait mal, ne force pas : remonte un peu et réessaie." },
+      { id: 'm-06', mood: 'think', act: { mode: 'head', focus: 'mask' }, hint: 'Descends, puis appuie sur Souffler par le nez', text: "Ton masque contient de l'air aussi. En descendant, il se plaque sur ton visage comme une ventouse. Souffle un peu d'air par le nez dans ton masque pour l'équilibrer." },
+      { id: 'm-07', mood: 'worried', act: { mode: 'lungs' }, hint: 'Choisis la respiration, puis appuie sur Remonter', text: "Le plus important maintenant. À la remontée, l'air de tes poumons se dilate. Teste une remontée en respirant normalement, puis une autre en bloquant ta respiration." },
+      { id: 'm-08', mood: 'worried', act: { mode: 'lungs' }, text: "Poumons bloqués, l'air ne peut plus sortir et tes poumons se distendent jusqu'à se déchirer : c'est la surpression pulmonaire. Elle peut survenir en remontant de quelques mètres seulement. Règle d'or : ne bloque jamais ta respiration." },
+      { id: 'm-09', mood: 'think', act: { mode: 'conso' }, hint: 'Appuie sur Respirer 20 minutes', text: "Ton détendeur te donne de l'air à la pression où tu te trouves. À 20 mètres, chaque inspiration prend donc trois fois plus d'air dans ta bouteille qu'en surface. Compare les trois plongeurs." },
+      { id: 'm-10', mood: 'happy', act: { mode: 'conso' }, text: "Plus tu es profond, plus ta bouteille se vide vite. Regarde ton manomètre souvent et préviens ton guide de palanquée bien avant d'arriver à ta réserve." },
+      { id: 'm-fin', mood: 'happy', recap: [
+          "Quand la pression augmente, le volume d'un gaz diminue. Quand elle baisse, il augmente.",
+          "Les plus grosses variations de volume ont lieu près de la surface.",
+          "À la descente, j'équilibre mes oreilles et mon masque tôt et souvent, sans forcer.",
+          "À la remontée, je ne bloque jamais ma respiration.",
+          "En profondeur, je consomme plus d'air : je surveille mon manomètre."
+        ], text: "Relis ces cinq points : ils protègent tes oreilles, tes poumons et ton stock d'air." }
+    ]
+  },
+  {
+    id: 'archimede', num: 3, title: 'Flotter ou couler', law: "Principe d'Archimède", color: '#E0712B', scene: 'archimede',
+    desc: 'Flottabilité, poumon ballast, lestage et gilet.',
+    steps: [
+      { id: 'a-01', mood: 'think', act: { mode: 'objects' }, text: "Pourquoi un caillou coule alors qu'un ballon flotte ? Dans l'eau, tout objet reçoit une poussée vers le haut, égale au poids de l'eau qu'il déplace. C'est la poussée d'Archimède." },
+      { id: 'a-02', mood: 'happy', act: { mode: 'objects', labels: true }, text: "Si ton poids l'emporte, tu coules : flottabilité négative. Si la poussée l'emporte, tu montes : flottabilité positive. À égalité, tu restes entre deux eaux : flottabilité neutre. C'est ce que tu cherches en plongée." },
+      { id: 'a-03', mood: 'happy', act: { mode: 'sim', controls: ['lungs'], start: { depth: 8, lest: 7, water: 'mer', neutral: true } }, hint: 'Utilise les boutons Respiration', text: "Ton premier outil, ce sont tes poumons. Inspire à fond : ton volume augmente, tu montes. Expire à fond : tu descends. C'est le poumon ballast. Essaie !" },
+      { id: 'a-04', mood: 'think', act: { mode: 'sim', controls: ['lest', 'lungs'], start: { depth: 0, lest: 2, water: 'mer', gilet: 0 } }, hint: "Ajuste le lest jusqu'au message « Lestage correct »", text: "Ton lest compense la flottabilité de ta combinaison. Pas assez de lest, tu ne peux pas descendre. Trop, tu coules. Règle-le pour flotter en surface, gilet vide, en respirant normalement." },
+      { id: 'a-05', mood: 'wow', act: { mode: 'sim', controls: ['water', 'lest', 'lungs'], start: { depth: 0, lest: 7, water: 'mer', gilet: 0 } }, hint: "Change le type d'eau", text: "L'eau de mer est plus dense que l'eau douce : elle te porte davantage. En mer, il te faut donc un peu plus de lest qu'en lac ou en piscine. Passe en eau douce pour voir." },
+      { id: 'a-06', mood: 'think', act: { mode: 'sim', controls: ['gilet', 'lungs'], start: { depth: 0, lest: 7, water: 'mer', gilet: 0 } }, hint: 'Expire pour descendre, puis Gonfler le gilet', text: "Ta combinaison en néoprène contient des milliers de petites bulles de gaz. En profondeur, Mariotte les écrase : tu perds de la flottabilité et tu coules de plus en plus vite. Expire pour descendre, puis stabilise-toi en gonflant un peu ton gilet." },
+      { id: 'a-07', mood: 'worried', act: { mode: 'sim', controls: ['gilet', 'lungs'], start: { depth: 18, lest: 7, water: 'mer', neutral: true } }, hint: 'Inspire pour monter, puis Purger le gilet', text: "À la remontée, c'est l'inverse : l'air de ton gilet se dilate et te pousse vers le haut de plus en plus vite. Inspire pour monter, puis purge ton gilet petit à petit pour garder une vitesse lente." },
+      { id: 'a-fin', mood: 'happy', recap: [
+          "Dans l'eau, je reçois une poussée vers le haut : la poussée d'Archimède.",
+          "Flottabilité négative : je coule. Positive : je monte. Neutre : je reste stable.",
+          "Poumon ballast : j'inspire pour monter, j'expire pour descendre.",
+          "En mer, il me faut plus de lest qu'en eau douce.",
+          "Je gonfle mon gilet en descendant et je le purge en remontant."
+        ], text: "Bien joué ! Tu sais maintenant pourquoi ton gilet et tes poumons sont tes meilleurs alliés." }
+    ]
+  },
+  {
+    id: 'henry', num: 4, title: 'Les gaz se dissolvent', law: 'Loi de Henry', color: '#7C4DDB', scene: 'henry',
+    desc: "L'azote dans ton corps et la remontée lente.",
+    steps: [
+      { id: 'h-01', mood: 'think', act: { mode: 'soda', closed: true }, text: "Regarde cette bouteille de soda fermée. Elle est sous pression et tu ne vois presque aucune bulle : le gaz est dissous dans le liquide." },
+      { id: 'h-02', mood: 'happy', act: { mode: 'soda' }, hint: 'Teste les deux façons d\'ouvrir', text: "Ouvre-la d'un coup : la pression chute et le gaz ressort en mousse. Recommence en dévissant doucement : le gaz s'échappe sans déborder. Essaie les deux." },
+      { id: 'h-03', mood: 'think', act: { mode: 'body', phase: 'intro' }, text: "La loi de Henry dit que plus la pression d'un gaz est forte, plus un liquide en dissout. Ton corps contient beaucoup de liquides, et l'air que tu respires contient environ 78 % d'azote." },
+      { id: 'h-04', mood: 'happy', act: { mode: 'body', phase: 'dive' }, hint: 'Appuie sur Plonger à 20 m', text: "Pendant la plongée, ton corps se charge en azote. Plus tu vas profond et plus tu restes longtemps, plus tu en stockes. Lance la plongée et observe les tissus." },
+      { id: 'h-05', mood: 'worried', act: { mode: 'body', phase: 'ascent' }, hint: 'Compare Remontée lente et Remontée rapide', text: "À la remontée, l'azote ressort de tes tissus. Lentement, ton sang l'emporte vers tes poumons et tu l'expires. Trop vite, il forme des bulles, comme le soda ouvert d'un coup. Teste les deux remontées." },
+      { id: 'h-06', mood: 'happy', act: { mode: 'body', phase: 'ascent' }, text: "Ces bulles peuvent provoquer un accident de désaturation. Pour l'éviter : remonte lentement, respecte les paliers indiqués par ton ordinateur et suis les consignes de ton guide de palanquée." },
+      { id: 'h-fin', mood: 'happy', recap: [
+          "Plus la pression d'un gaz est forte, plus un liquide en dissout.",
+          "En plongée, mon corps se charge en azote, d'autant plus que je vais profond et longtemps.",
+          "À la remontée, l'azote ressort : il lui faut du temps.",
+          "Remontée trop rapide = trop de bulles = risque d'accident de désaturation.",
+          "Je remonte lentement, je respecte les paliers et mon ordinateur."
+        ], text: "Retiens surtout la dernière ligne : c'est elle qui te protège à chaque plongée." }
+    ]
+  },
+  {
+    id: 'dalton', num: 5, title: "Le mélange de l'air", law: 'Loi de Dalton', color: '#2F6FE4', scene: 'dalton', bonus: true,
+    desc: 'Pressions partielles et narcose.',
+    steps: [
+      { id: 'd-01', mood: 'think', act: { depth: 0 }, text: "Ce chapitre est un bonus : la loi de Dalton dépasse le programme du Niveau 1. Elle explique pourtant un phénomène dont tu entendras parler au club, la narcose." },
+      { id: 'd-02', mood: 'happy', act: { depth: 0, slider: false }, text: "L'air est un mélange : environ 4/5 d'azote et 1/5 d'oxygène. Chaque gaz porte sa part de la pression totale. On appelle cette part la pression partielle." },
+      { id: 'd-03', mood: 'wow', act: { slider: true }, hint: "Descends jusqu'à 40 m", text: "Descends avec le curseur. Les proportions ne changent pas, mais la pression totale augmente, et chaque pression partielle avec elle. À 20 mètres, la pression partielle de l'azote est trois fois plus forte qu'en surface." },
+      { id: 'd-04', mood: 'worried', act: { slider: true, goTo: 35 }, text: "Sous forte pression, l'azote agit comme un anesthésiant : c'est la narcose, aussi appelée ivresse des profondeurs. À l'air, elle peut apparaître au-delà d'environ 30 mètres." },
+      { id: 'd-05', mood: 'happy', act: { slider: true }, text: "Elle ressemble à une ivresse : réflexes plus lents, jugement altéré. En remontant, elle se dissipe vite. Et en tant que plongeur Niveau 1, tu restes à 20 mètres maximum." },
+      { id: 'd-fin', mood: 'happy', recap: [
+          "L'air contient environ 4/5 d'azote et 1/5 d'oxygène.",
+          "Chaque gaz exerce sa part de la pression : la pression partielle.",
+          "Plus je descends, plus les pressions partielles augmentent.",
+          "À l'air, au-delà d'environ 30 m, l'azote peut provoquer la narcose."
+        ], text: "Voilà pour le bonus ! Tu es prêt pour le quiz final." }
+    ]
+  },
+  {
+    id: 'quiz', num: 6, title: 'Quiz final', law: '11 questions', color: '#D9480F', scene: 'quiz',
+    desc: 'Vérifie ce que tu as retenu.',
+    steps: [ { id: 'quiz-intro', mood: 'happy', text: "Place au quiz ! Dix questions, plus une question bonus. Après chaque réponse, je t'explique." } ]
+  }
+];
+
+const QUIZ = [
+  { id: 'q01', q: 'Quelle est la pression absolue à 10 m de profondeur ?', o: ['1 bar', '2 bars', '10 bars'], a: 1,
+    exp: "À 10 m, tu ajoutes 1 bar d'eau au 1 bar d'air de la surface : 2 bars au total." },
+  { id: 'q02', q: "Un ballon contient 6 litres d'air en surface. Que devient son volume à 20 m ?", o: ['2 litres', '3 litres', '4 litres'], a: 0,
+    exp: "À 20 m, la pression est trois fois plus forte qu'en surface : le volume est divisé par trois, soit 2 litres." },
+  { id: 'q03', q: 'Où les variations de volume des gaz sont-elles les plus fortes ?', o: ['Entre 20 m et 10 m', 'Entre 10 m et la surface', 'Elles sont identiques partout'], a: 1,
+    exp: "Entre 10 m et la surface, la pression est divisée par deux : le volume double. C'est la zone la plus délicate." },
+  { id: 'q04', q: 'Pendant la remontée, que fais-tu de ta respiration ?', o: ["Je la bloque pour économiser l'air", 'Je respire normalement, sans jamais la bloquer', 'Je la bloque seulement près de la surface'], a: 1,
+    exp: "L'air de tes poumons se dilate pendant la remontée. Il doit pouvoir sortir, sinon c'est la surpression pulmonaire." },
+  { id: 'q05', q: 'À 20 m, par rapport à la surface, ta bouteille se vide…', o: ['à la même vitesse', 'deux fois plus vite', 'trois fois plus vite'], a: 2,
+    exp: "À 20 m, la pression vaut 3 bars : chaque inspiration prend trois fois plus d'air dans ta bouteille." },
+  { id: 'q06', q: 'Tu veux descendre un peu sans toucher à ton gilet. Que fais-tu ?', o: ["J'inspire à fond", "J'expire", 'Je palme vers le haut'], a: 1,
+    exp: "En expirant, ton volume diminue, donc la poussée d'Archimède aussi : tu descends. C'est le poumon ballast." },
+  { id: 'q07', q: "Tu passes d'un lac à la mer avec le même équipement. Pour ton lest…", o: ["il t'en faut plus", "il t'en faut moins", 'rien ne change'], a: 0,
+    exp: "L'eau de mer est plus dense : elle te porte davantage. Il te faut donc un peu plus de lest." },
+  { id: 'q08', q: 'En descendant, ta combinaison en néoprène…', o: ['se comprime : tu perds de la flottabilité', 'gonfle : tu flottes mieux', 'ne change pas'], a: 0,
+    exp: "Les bulles de gaz du néoprène se compriment avec la pression : ton volume diminue et tu deviens plus lourd dans l'eau." },
+  { id: 'q09', q: "Pendant la remontée, l'air de ton gilet…", o: ['se comprime', 'se dilate : il faut le purger', 'disparaît tout seul'], a: 1,
+    exp: "La pression diminue, donc l'air du gilet se dilate. Si tu ne le purges pas, ta remontée s'accélère." },
+  { id: 'q10', q: 'Une remontée trop rapide peut provoquer…', o: ['un accident de désaturation', 'une narcose', 'un placage de masque'], a: 0,
+    exp: "L'azote dissous n'a pas le temps de s'éliminer et forme des bulles : c'est l'accident de désaturation." },
+  { id: 'q11', bonus: true, q: "Bonus : à l'air, à partir de quelle profondeur environ la narcose peut-elle apparaître ?", o: ['5 m', '15 m', '30 m'], a: 2,
+    exp: "La narcose peut apparaître au-delà d'environ 30 m à l'air. En Niveau 1, tu restes à 20 m maximum." }
+];
+
+const QUIZ_END = [
+  { id: 'quiz-fin-top', min: 9, mood: 'wow', text: "Bravo, tu maîtrises les lois de la plongée ! Garde ces réflexes en tête lors de tes prochaines plongées." },
+  { id: 'quiz-fin-moyen', min: 6, mood: 'happy', text: "Joli travail ! Relis les chapitres où tu as hésité, puis retente le quiz." },
+  { id: 'quiz-fin-bas', min: 0, mood: 'think', text: "Pas de panique, la physique, ça se travaille. Reprends les chapitres un par un, puis retente ta chance." }
+];
+
+const SOURCES = [
+  { t: "FFESSM, Commission technique nationale. Manuel de formation technique, Plongeur Niveau 1 (PE20), version décembre 2025.", u: 'https://api.ffessm.fr/V1/Commissions/ManuelFormationList/Download/b3a9c9a2-63d1-455b-9ea1-e1f451cd639b', use: 'Programme N1 : notions de physique « sans calcul », flottabilité, poumon ballast, barotraumatismes (Valsalva), désaturation, limite de 20 m.' },
+  { t: 'NOAA Ocean Service. « How does pressure change with ocean depth? »', u: 'https://oceanservice.noaa.gov/facts/pressure.html', use: '1 bar en surface ; +1 atmosphère tous les 10,06 m (arrondi ici à 10 m).' },
+  { t: 'Encyclopaedia Britannica. « Archimedes’ principle ».', u: 'https://www.britannica.com/science/Archimedes-principle', use: "Poussée vers le haut égale au poids du fluide déplacé." },
+  { t: 'Divers Alert Network (DAN). « Lung Expansion Injuries », Alert Diver.', u: 'https://dan.org/alert-diver/article/lung-expansion-injuries/', use: "Loi de Boyle ; surpression pulmonaire possible dès ~1,2 m (4 pieds) ; variations les plus fortes près de la surface." },
+  { t: 'Encyclopaedia Britannica. « Henry’s law ».', u: 'https://www.britannica.com/science/Henrys-law', use: 'Quantité de gaz dissous proportionnelle à la pression du gaz.' },
+  { t: 'DAN. « Introduction to Decompression Sickness ».', u: 'https://world.dan.org/fr/?p=1648', use: "Absorption de gaz plus rapide en profondeur, élimination à la remontée, rôle d'une remontée lente." },
+  { t: 'Encyclopaedia Britannica. « Dalton’s law ».', u: 'https://www.britannica.com/science/Daltons-law', use: 'Pression totale = somme des pressions partielles.' },
+  { t: 'MSD Manual (édition professionnelle). « Gas Toxicity During Diving ».', u: 'https://www.msdmanuals.com/professional/injuries-poisoning/injury-during-diving-or-work-in-compressed-air/gas-toxicity-during-diving', use: 'Narcose à l’air au-delà de 30 m ; récupération rapide à la remontée.' },
+  { t: 'UCAR Center for Science Education. « Earth’s Atmospheric Composition ».', u: 'https://spark.ucar.edu/image/earths-atmospheric-composition-diagram', use: 'Air : 78 % azote, environ 21 % oxygène, près de 1 % argon.' },
+  { t: 'Wikipédia (en). « Seawater ».', u: 'https://en.wikipedia.org/wiki/Seawater', use: "Densité de l'eau de mer en surface : 1020 à 1029 kg/m³, contre 1000 kg/m³ pour l'eau pure." },
+  { t: 'Wikipédia (en). « Wetsuit ».', u: 'https://en.wikipedia.org/wiki/Wetsuit', use: 'Le néoprène se comprime en profondeur et perd de la flottabilité.' },
+  { t: 'DAN, via le blog PADI. « 10 Tips for Equalizing Ears ».', u: 'https://blog.padi.com/10-tips-for-equalizing-ears/', use: "Équilibrer souvent ; ne pas forcer malgré la douleur ; remonter un peu et réessayer." }
+];
+
+/* ===== Hippocampy : personnage SVG original ===== */
+function hippoSVG(idp) {
+  // Queue : anneaux le long d'une spirale (du plus petit au plus gros pour le recouvrement)
+  const pts = [[112,206],[110,221],[108,235],[108,249],[110,262],[115,274],[122,284],[131,290],[142,292],[152,289],[160,282],[163,273],[161,264],[155,258],[148,257],[143,261],[142,267]];
+  let tail = '';
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const r = 19 - (i * 13.5) / (pts.length - 1);
+    tail += `<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="${r.toFixed(1)}" class="h-body h-ring"/>`;
+  }
+  return `
+<svg viewBox="40 20 160 290" class="hippo-svg" role="img" aria-label="Hippocampy, l'hippocampe plongeur">
+  <defs>
+    <clipPath id="${idp}-torso"><path d="M94 94 C72 128 76 180 104 208 C117 220 135 218 147 202 C171 172 167 128 140 103 C130 94 108 88 94 94 Z"/></clipPath>
+    <radialGradient id="${idp}-glass" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#E8FBFF"/><stop offset="1" stop-color="#7FD8F2"/>
+    </radialGradient>
+  </defs>
+  <g class="h-all">
+    <!-- nageoire dorsale -->
+    <g class="h-dorsal">
+      <path d="M88 118 Q46 124 50 168 Q64 178 86 168 Z" class="h-fin"/>
+      <path d="M86 126 L56 134 M86 136 L52 148 M86 146 L52 160 M86 156 L58 170" class="h-finrib"/>
+    </g>
+    ${tail}
+    <!-- torse -->
+    <path d="M94 94 C72 128 76 180 104 208 C117 220 135 218 147 202 C171 172 167 128 140 103 C130 94 108 88 94 94 Z" class="h-body"/>
+    <g clip-path="url(#${idp}-torso)">
+      <path d="M114 96 C140 116 152 166 130 216 L196 216 L196 88 Z" class="h-belly"/>
+      <path d="M70 118 Q120 108 170 122 M70 134 Q122 124 172 140 M70 150 Q122 140 172 158 M70 166 Q120 158 170 176 M70 182 Q118 176 166 192 M70 198 Q116 194 160 206" class="h-stripe"/>
+    </g>
+    <!-- nageoire pectorale -->
+    <path d="M100 100 Q84 96 82 110 Q92 114 102 108 Z" class="h-fin h-pect"/>
+    <!-- couronne -->
+    <path d="M96 42 L99 28 L106 40 L112 24 L118 40 L125 29 L127 44 Z" class="h-body"/>
+    <!-- tête -->
+    <circle cx="112" cy="70" r="34" class="h-body"/>
+    <!-- museau -->
+    <path d="M136 68 L176 76 Q188 79 187 87 Q186 95 176 95 L134 93 Z" class="h-body"/>
+    <ellipse cx="186" cy="87" rx="2.6" ry="3.2" class="h-mouth"/>
+    <ellipse cx="134" cy="86" rx="7" ry="4.5" class="h-cheek"/>
+    <!-- masque relevé sur le front -->
+    <path d="M80 56 Q112 40 146 50" class="h-strap"/>
+    <g class="h-mask">
+      <rect x="98" y="30" width="40" height="22" rx="8" class="h-maskframe" transform="rotate(-8 118 41)"/>
+      <rect x="102" y="33.5" width="32" height="15" rx="5.5" fill="url(#${idp}-glass)" transform="rotate(-8 118 41)"/>
+      <path d="M108 37 L114 36" class="h-glint" transform="rotate(-8 118 41)"/>
+    </g>
+    <!-- oeil -->
+    <g class="h-eye">
+      <circle cx="122" cy="70" r="12" class="h-eyewhite"/>
+      <g class="h-pupil"><circle cx="125" cy="71" r="6.5" fill="#1E2A3A"/><circle cx="127.5" cy="68" r="2.2" fill="#fff"/></g>
+      <ellipse cx="122" cy="70" rx="13" ry="13" class="h-lid"/>
+      <path d="M110 55 Q122 50 134 56" class="h-brow"/>
+    </g>
+  </g>
+</svg>`;
+}
+
+function createHippo(el) {
+  const idp = 'hp' + Math.random().toString(36).slice(2, 7);
+  el.innerHTML = hippoSVG(idp);
+  el.classList.add('hippo');
+  let talkTimer = null;
+  return {
+    setMood(m) { el.dataset.mood = m || 'happy'; },
+    talk(on) { el.classList.toggle('talking', !!on); },
+    talkFor(ms) {
+      clearTimeout(talkTimer);
+      el.classList.add('talking');
+      talkTimer = setTimeout(() => el.classList.remove('talking'), ms);
+    },
+    stopTalk() { clearTimeout(talkTimer); el.classList.remove('talking'); },
+    bounce() { el.classList.remove('bounce'); void el.offsetWidth; el.classList.add('bounce'); }
+  };
+}
+
+/* ===== Outils communs aux scènes ===== */
+const SCENES = {};
+const Pabs = d => 1 + d / 10;
+const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
+const numTxt = (n, d = 1) => Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : fmt(n, d);
+const barTxt = p => numTxt(p) + (p >= 1.95 ? '\u00a0bars' : '\u00a0bar');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function h(tag, attrs = {}, parent) {
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === 'html') e.innerHTML = attrs[k];
+    else if (k === 'text') e.textContent = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function setHTML(el, s) { s = fr(s); if (el._h !== s) { el._h = s; el.innerHTML = s; } }
+function mkSVG(root, inner, vb = '0 0 800 500') {
+  root.insertAdjacentHTML('beforeend', `<svg class="main" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`);
+  return root.querySelector('svg.main');
+}
+function loop(fn) {
+  let id, last = performance.now(), alive = true;
+  const tick = t => { if (!alive) return; const dt = Math.min(0.05, (t - last) / 1000); last = t; fn(dt, t / 1000); id = requestAnimationFrame(tick); };
+  id = requestAnimationFrame(tick);
+  return () => { alive = false; cancelAnimationFrame(id); };
+}
+function waterDefs(id, top = 60, bottom = 500) {
+  return `<defs>
+    <linearGradient id="${id}-w" x1="0" y1="${top}" x2="0" y2="${bottom}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#47B5E8"/><stop offset=".55" stop-color="#1B6FA8"/><stop offset="1" stop-color="#0A3A63"/>
+    </linearGradient>
+    <linearGradient id="${id}-s" x1="0" y1="0" x2="0" y2="${top}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#BFE8FF"/><stop offset="1" stop-color="#E9F8FF"/>
+    </linearGradient>
+    <marker id="${id}-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker>
+  </defs>`;
+}
+function waterScene(id, opt = {}) {
+  const top = opt.top ?? 60, w = opt.w ?? 800;
+  let s = `<rect x="0" y="0" width="${w}" height="${top}" fill="url(#${id}-s)"/>
+    <circle cx="${w - 70}" cy="26" r="16" fill="#FFD866" opacity=".9"/>
+    <rect x="0" y="${top}" width="${w}" height="${500 - top}" fill="url(#${id}-w)"/>
+    <path d="M0 ${top} Q 25 ${top - 6} 50 ${top} T 100 ${top} T 150 ${top} T 200 ${top} T 250 ${top} T 300 ${top} T 350 ${top} T 400 ${top} T 450 ${top} T 500 ${top} T 550 ${top} T 600 ${top} T 650 ${top} T 700 ${top} T 750 ${top} T 800 ${top} V ${top + 6} H 0 Z" fill="#7FD0F5" opacity=".8"/>
+    <g opacity=".18" fill="#fff"><path d="M120 ${top} L160 500 L210 500 Z"/><path d="M330 ${top} L360 500 L420 500 Z"/><path d="M560 ${top} L600 500 L640 500 Z"/></g>`;
+  if (opt.sand) s += `<path d="M0 470 Q 120 455 240 468 T 480 466 T 800 462 V 500 H 0 Z" fill="#E7CF98"/><path d="M0 482 Q 160 474 320 484 T 800 478 V 500 H 0 Z" fill="#D9BC7C"/>`;
+  return s;
+}
+function ruler(depths, yOf, x = 40) {
+  let s = `<line x1="${x}" y1="${yOf(0)}" x2="${x}" y2="${yOf(depths[depths.length - 1])}" stroke="rgba(255,255,255,.7)" stroke-width="2"/>`;
+  depths.forEach(d => {
+    s += `<line x1="${x - 6}" y1="${yOf(d)}" x2="${x + 6}" y2="${yOf(d)}" stroke="#fff" stroke-width="2"/>
+      <text x="${x + 12}" y="${yOf(d) + 5}" class="tick">${d} m</text>`;
+  });
+  return s;
+}
+function diverMarkup(cls = '') {
+  return `<g class="diver ${cls}">
+    <path d="M-44 -6 L-92 -18 L-96 -4 L-48 4 Z" fill="#FFD23F" stroke="#B88700" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M-44 8 L-90 12 L-92 26 L-46 16 Z" fill="#FFC300" stroke="#B88700" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="-18" y1="-2" x2="-48" y2="-6" stroke="#1F2D3D" stroke-width="12" stroke-linecap="round"/>
+    <line x1="-18" y1="7" x2="-48" y2="11" stroke="#1F2D3D" stroke-width="12" stroke-linecap="round"/>
+    <rect x="-34" y="-31" width="58" height="15" rx="7.5" fill="#C4D0DB" stroke="#7D8C99" stroke-width="2"/>
+    <rect x="-30" y="-14" width="62" height="27" rx="13.5" fill="#1F2D3D"/>
+    <g class="d-gilet"><rect x="-22" y="-18" width="40" height="33" rx="10" fill="#13B5A6" stroke="#0C8C80" stroke-width="2"/></g>
+    <line x1="20" y1="7" x2="42" y2="17" stroke="#1F2D3D" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="42" cy="-2" r="13" fill="#1F2D3D"/>
+    <rect x="45" y="-10" width="12" height="11" rx="3" fill="#8FE3FF" stroke="#22324A" stroke-width="2.5"/>
+    <circle cx="51" cy="8" r="4.2" fill="#5B6B7A"/>
+    <g class="d-bubbles"><circle cx="54" cy="4" r="3.5" class="bub d-bub"/><circle cx="56" cy="2" r="2.5" class="bub d-bub" style="animation-delay:.8s"/><circle cx="53" cy="3" r="4" class="bub d-bub" style="animation-delay:1.6s"/></g>
+  </g>`;
+}
+function sliderCtl(ctl, label, min, max, step, val, onInput, unit = 'm') {
+  const g = h('div', { class: 'ctl-group' }, ctl);
+  h('span', { class: 'ctl-label', text: label }, g);
+  const r = h('input', { type: 'range', min, max, step, value: val, 'aria-label': label }, g);
+  const o = h('span', { class: 'readout', text: Math.round(val) + ' ' + unit }, g);
+  r.addEventListener('input', () => { onInput(+r.value); });
+  return { g, r, set(v, txt) { r.value = v; o.textContent = txt ?? (Math.round(v) + ' ' + unit); } };
+}
+function segCtl(ctl, label, items, cur, onPick) {
+  const g = h('div', { class: 'ctl-group' }, ctl);
+  if (label) h('span', { class: 'ctl-label', text: label }, g);
+  const s = h('div', { class: 'seg', role: 'group', 'aria-label': label || '' }, g);
+  const btns = items.map(([v, t]) => {
+    const b = h('button', { type: 'button', text: t }, s);
+    b.addEventListener('click', () => { set(v); onPick(v); });
+    return [v, b];
+  });
+  function set(v) { btns.forEach(([k, b]) => b.classList.toggle('on', k === v)); }
+  set(cur);
+  return { g, set };
+}
+
+/* ===== Menu ===== */
+SCENES.menu = (root, ctl, api) => {
+  const m = h('div', { class: 'menu' }, root);
+  m.innerHTML = `<h1>Les lois physiques de la plongée</h1><p class="sub">Niveau 1 · PE20 · Choisis un chapitre</p>`;
+  const cards = h('div', { class: 'cards' }, m);
+  CHAPTERS.filter(c => c.num).forEach(c => {
+    const b = h('button', { class: 'card', type: 'button', style: `--c:${c.color}` }, cards);
+    b.innerHTML = `<span class="num">${c.id === 'quiz' ? 'Quiz' : 'Chapitre ' + c.num}</span>
+      <h3>${c.title}</h3><span class="law">${c.law}</span><p>${c.desc}</p>
+      ${c.bonus ? '<span class="tag">Bonus · hors programme N1</span>' : ''}
+      ${api.visited.has(c.id) ? '<span class="check">✓ Déjà vu</span>' : ''}`;
+    b.addEventListener('click', () => api.goChapter(c.id));
+  });
+  return { apply() {}, destroy() {} };
+};
+
+/* ===== Chapitre 1 : la pression ===== */
+SCENES.pression = (root, ctl, api) => {
+  const yOf = d => 84 + d * 17.4;
+  const svg = mkSVG(root, waterDefs('pr') + waterScene('pr') + ruler([0, 5, 10, 15, 20], yOf) + `
+    <g class="marks" opacity="0">
+      <line x1="100" x2="520" y1="${yOf(10)}" y2="${yOf(10)}" stroke="#fff" stroke-dasharray="8 7" stroke-width="2" opacity=".8"/>
+      <text x="520" y="${yOf(10) - 8}" font-size="15" font-weight="900" fill="#fff" text-anchor="end">2 bars</text>
+      <line x1="100" x2="520" y1="${yOf(20)}" y2="${yOf(20)}" stroke="#FFB066" stroke-dasharray="8 7" stroke-width="3"/>
+      <text x="520" y="${yOf(20) - 8}" font-size="15" font-weight="900" fill="#FFB066" text-anchor="end">3 bars · limite N1</text>
+    </g>
+    <g class="arrows"></g>
+    <g class="dv" transform="translate(240 ${yOf(0)})">${diverMarkup()}</g>
+    <g transform="translate(540 78)">
+      <rect x="0" y="0" width="230" height="390" rx="18" fill="rgba(255,255,255,.93)"/>
+      <text x="20" y="34" class="svg-lbl" font-size="14" fill="#5A7088" style="fill:#5A7088">PROFONDEUR</text>
+      <text x="20" y="70" class="svg-big depth" font-size="36" fill="#0F2438">0 m</text>
+      <g transform="translate(30 110)">
+        <rect x="0" y="0" width="70" height="240" rx="10" fill="#EEF4F9"/>
+        <rect class="bar-water" x="0" y="240" width="70" height="0" fill="#1C6FA8"/>
+        <rect class="bar-air" x="0" y="160" width="70" height="80" rx="0" fill="#9FD8FF"/>
+        <text class="lbl-air" x="35" y="205" text-anchor="middle" font-size="13" font-weight="900" fill="#0F2438">air</text>
+        <text class="lbl-water" x="35" y="150" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">eau</text>
+        <g class="tot">
+          <text x="88" y="200" font-size="13" font-weight="800" fill="#5A7088">Air : 1 bar</text>
+          <text class="t-water" x="88" y="150" font-size="13" font-weight="800" fill="#1C6FA8">Eau : 0 bar</text>
+        </g>
+      </g>
+      <g class="abs">
+        <rect class="abs-bg" x="12" y="352" width="206" height="28" rx="10" fill="#FFF1E3"/>
+        <text x="115" y="371" text-anchor="middle" font-size="14" font-weight="900" fill="#B4530B" class="abs-t">Pression absolue : 1 bar</text>
+      </g>
+    </g>`);
+  const dv = svg.querySelector('.dv'), arrows = svg.querySelector('.arrows');
+  const dTxt = svg.querySelector('.depth'), bw = svg.querySelector('.bar-water'), ba = svg.querySelector('.bar-air');
+  const tW = svg.querySelector('.t-water'), absT = svg.querySelector('.abs-t'), lblW = svg.querySelector('.lbl-water');
+  const marks = svg.querySelector('.marks'), absBg = svg.querySelector('.abs-bg');
+  let cur = 0, tgt = 0, drawn = -1;
+  const sl = sliderCtl(ctl, 'Profondeur', 0, 20, 0.5, 0, v => { tgt = v; api.interacted(); });
+  function draw() {
+    const p = Pabs(cur), unit = 80; // 80 px par bar
+    dv.setAttribute('transform', `translate(240 ${yOf(cur)})`);
+    dTxt.textContent = Math.round(cur) + ' m';
+    ba.setAttribute('y', 240 - unit); ba.setAttribute('height', unit);
+    const hw = (p - 1) * unit; bw.setAttribute('y', 240 - unit - hw); bw.setAttribute('height', hw);
+    lblW.setAttribute('y', 240 - unit - hw / 2 + 5); lblW.style.opacity = hw > 22 ? 1 : 0;
+    tW.setAttribute('y', 240 - unit - hw / 2 + 5); tW.textContent = 'Eau : ' + barTxt(p - 1);
+    absT.textContent = 'Pression absolue : ' + barTxt(p);
+    sl.set(cur);
+    // flèches de pression autour du plongeur
+    const L = 8 + p * 13; let s = '';
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2, rx = 92, ry = 54, cx = 240, cy = yOf(cur);
+      const x1 = cx + Math.cos(a) * (rx + L), y1 = cy + Math.sin(a) * (ry + L * .6);
+      const x2 = cx + Math.cos(a) * rx, y2 = cy + Math.sin(a) * ry;
+      if (y1 < 64 && y2 < 64) continue;
+      s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="${2 + p}" stroke-linecap="round" marker-end="url(#pr-ah)" opacity=".85"/>`;
+    }
+    arrows.innerHTML = s;
+  }
+  const stop = loop(dt => {
+    if (Math.abs(tgt - cur) > 0.01) cur += (tgt - cur) * Math.min(1, dt * 3.2); else cur = tgt;
+    if (cur !== drawn) { draw(); drawn = cur; }
+  });
+  draw();
+  return {
+    apply(a) {
+      if (a.depth !== undefined) { tgt = a.depth; }
+      if (a.goTo !== undefined) tgt = a.goTo;
+      sl.g.style.display = a.slider === false ? 'none' : '';
+      marks.style.transition = 'opacity .5s'; marks.setAttribute('opacity', a.marks ? 1 : 0);
+      absBg.classList.toggle('pulse', !!a.focusAbs);
+      absBg.setAttribute('fill', a.focusAbs ? '#FFD9B3' : '#FFF1E3');
+    },
+    destroy: stop
+  };
+};
+
+/* ===== Chapitre 5 : Dalton ===== */
+SCENES.dalton = (root, ctl, api) => {
+  const yOf = d => 78 + d * 9.4;
+  const svg = mkSVG(root, waterDefs('da') + waterScene('da') + `
+    <rect x="100" y="${yOf(30)}" width="390" height="${500 - yOf(30)}" fill="#7C4DDB" opacity=".3"/>
+    <text x="482" y="${yOf(30) + 24}" text-anchor="end" font-size="16" font-weight="900" fill="#fff">Narcose possible</text>
+    <line x1="60" x2="490" y1="${yOf(20)}" y2="${yOf(20)}" stroke="#FFB066" stroke-width="3" stroke-dasharray="8 7"/>
+    <text x="470" y="${yOf(20) - 8}" text-anchor="end" font-size="15" font-weight="900" fill="#FFB066">Limite N1 : 20 m</text>
+    ${ruler([0, 10, 20, 30, 40], yOf)}
+    <g class="dv" transform="translate(270 ${yOf(0)})">${diverMarkup()}</g>
+    <g transform="translate(520 70)">
+      <rect x="0" y="0" width="260" height="410" rx="18" fill="rgba(255,255,255,.94)"/>
+      <text x="20" y="32" font-size="14" font-weight="800" fill="#5A7088">COMPOSITION DE L'AIR</text>
+      <rect x="20" y="44" width="176" height="20" rx="6" fill="#7C8CFF"/><rect x="196" y="44" width="44" height="20" rx="0" fill="#3DD68C"/>
+      <text x="108" y="59" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">≈ 4/5 azote</text>
+      <text x="218" y="59" text-anchor="middle" font-size="11" font-weight="900" fill="#0F2438">1/5 O₂</text>
+      <text x="20" y="96" font-size="14" font-weight="800" fill="#5A7088">PRESSIONS PARTIELLES</text>
+      <g transform="translate(36 110)">
+        <rect x="0" y="0" width="80" height="250" rx="10" fill="#EEF4F9"/>
+        <rect class="b-n2" x="0" y="250" width="80" height="0" fill="#7C8CFF"/>
+        <rect class="b-o2" x="0" y="250" width="80" height="0" fill="#3DD68C"/>
+        <text class="t-n2" x="96" y="200" font-size="14" font-weight="900" fill="#4B5BD6">Azote</text>
+        <text class="v-n2" x="96" y="218" font-size="14" font-weight="800" fill="#0F2438"></text>
+        <text class="t-o2" x="96" y="240" font-size="14" font-weight="900" fill="#1D9E62">Oxygène</text>
+        <text class="v-o2" x="96" y="258" font-size="14" font-weight="800" fill="#0F2438"></text>
+      </g>
+      <text class="tot" x="130" y="392" text-anchor="middle" font-size="15" font-weight="900" fill="#0F2438"></text>
+    </g>`);
+  const dv = svg.querySelector('.dv');
+  const bN = svg.querySelector('.b-n2'), bO = svg.querySelector('.b-o2');
+  const tN = svg.querySelector('.t-n2'), vN = svg.querySelector('.v-n2'), tO = svg.querySelector('.t-o2'), vO = svg.querySelector('.v-o2'), tot = svg.querySelector('.tot');
+  let cur = 0, tgt = 0, drawn = -1;
+  const sl = sliderCtl(ctl, 'Profondeur', 0, 40, 1, 0, v => { tgt = v; api.interacted(); });
+  function draw() {
+    const p = Pabs(cur), k = 50; // 50 px par bar
+    const pn = p * 0.79, po = p * 0.21;
+    dv.setAttribute('transform', `translate(270 ${yOf(cur)})`);
+    const hn = pn * k, ho = po * k;
+    bN.setAttribute('y', 250 - hn); bN.setAttribute('height', hn);
+    bO.setAttribute('y', 250 - hn - ho); bO.setAttribute('height', ho);
+    const yn = Math.min(250 - hn / 2, 236);
+    tN.setAttribute('y', yn - 2); vN.setAttribute('y', yn + 16); vN.textContent = barTxt(pn);
+    const yo = Math.min(250 - hn - ho / 2, yn - 46);
+    tO.setAttribute('y', yo - 2); vO.setAttribute('y', yo + 16); vO.textContent = barTxt(po);
+    tot.textContent = Math.round(cur) + ' m · pression totale ' + barTxt(p);
+    sl.set(cur);
+  }
+  const stop = loop(dt => {
+    if (Math.abs(tgt - cur) > 0.02) cur += (tgt - cur) * Math.min(1, dt * 3); else cur = tgt;
+    if (cur !== drawn) { draw(); drawn = cur; }
+  });
+  draw();
+  return {
+    apply(a) {
+      if (a.depth !== undefined) tgt = a.depth;
+      if (a.goTo !== undefined) tgt = a.goTo;
+      sl.g.style.display = a.slider === false ? 'none' : '';
+    },
+    destroy: stop
+  };
+};
+
+/* ===== Chapitre 2 : Boyle-Mariotte ===== */
+const MAR = {};
+SCENES.mariotte = (root, ctl, api) => {
+  let mode = null, sub = null;
+  return {
+    apply(a) {
+      const m = a.mode || 'balloon';
+      if (m !== mode) {
+        if (sub) sub.destroy();
+        root.querySelectorAll('svg.main').forEach(e => e.remove());
+        ctl.innerHTML = '';
+        mode = m; sub = MAR[m](root, ctl, api, a);
+      }
+      sub.apply(a);
+    },
+    destroy() { if (sub) sub.destroy(); }
+  };
+};
+
+/* --- Ballon --- */
+MAR.balloon = (root, ctl, api) => {
+  const yOf = d => 64 + d * 17.4;
+  const svg = mkSVG(root, waterDefs('mb') + waterScene('mb') + ruler([0, 5, 10, 15, 20], yOf) + `
+    <circle class="ghost" cx="250" cy="0" r="62" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" opacity=".55"/>
+    <g class="bl">
+      <line class="str" x1="0" y1="0" x2="0" y2="30" stroke="#fff" stroke-width="2"/>
+      <rect class="wt" x="-12" y="28" width="24" height="15" rx="4" fill="#3A4A5C"/>
+      <path class="knot" d="M-5 0 L5 0 L0 -8 Z" fill="#E03A55"/>
+      <circle class="ball" cx="0" cy="-62" r="62" fill="#FF5D73" stroke="#E03A55" stroke-width="3"/>
+      <ellipse class="shine" cx="-20" cy="-84" rx="12" ry="18" fill="#fff" opacity=".45"/>
+      <text class="vtxt" x="0" y="-55" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">6 L</text>
+    </g>
+    <g transform="translate(510 70)">
+      <rect class="pnl" x="0" y="0" width="270" height="146" rx="18" fill="rgba(255,255,255,.95)" style="transition:height .4s"/>
+      <text x="20" y="32" font-size="13" font-weight="800" fill="#5A7088">EN CE MOMENT</text>
+      <text class="now-d" x="20" y="66" font-size="26" font-weight="900" fill="#0F2438">0 m</text>
+      <text class="now-p" x="20" y="96" font-size="17" font-weight="800" fill="#1C6FA8">Pression : 1 bar</text>
+      <text class="now-v" x="20" y="122" font-size="17" font-weight="800" fill="#E03A55">Volume : 6 L</text>
+      <g class="tbl" opacity="0">
+        <text x="20" y="166" font-size="12" font-weight="800" fill="#5A7088">PROF.</text>
+        <text x="80" y="166" font-size="12" font-weight="800" fill="#5A7088">PRESSION</text>
+        <text x="158" y="166" font-size="12" font-weight="800" fill="#5A7088">VOLUME</text>
+        ${[[0, '1 bar', '6 L'], [10, '2 bars', '3 L'], [20, '3 bars', '2 L']].map(([d, p, v], i) => `
+          <g class="row" data-d="${d}" transform="translate(0 ${180 + i * 64})">
+            <rect x="10" y="0" width="190" height="46" rx="10" fill="#F1F6FA"/>
+            <text x="20" y="29" font-size="17" font-weight="900" fill="#0F2438">${d} m</text>
+            <text x="80" y="29" font-size="17" font-weight="800" fill="#1C6FA8">${p}</text>
+            <text x="160" y="29" font-size="17" font-weight="900" fill="#E03A55">${v}</text>
+          </g>`).join('')}
+        <g class="asc" opacity="0">
+          <path d="M206 300 C 222 290 222 250 206 240" fill="none" stroke="#FF8A2B" stroke-width="3" marker-end="url(#mb-ah)"/>
+          <text x="222" y="276" font-size="15" font-weight="900" fill="#E06C10">×1,5</text>
+          <path d="M206 236 C 222 226 222 186 206 176" fill="none" stroke="#E5484D" stroke-width="3" marker-end="url(#mb-ah)"/>
+          <text x="224" y="212" font-size="16" font-weight="900" fill="#E5484D">×2</text>
+        </g>
+      </g>
+    </g>`);
+  const bl = svg.querySelector('.bl'), ball = svg.querySelector('.ball'), shine = svg.querySelector('.shine'), vtxt = svg.querySelector('.vtxt'), ghost = svg.querySelector('.ghost');
+  const nd = svg.querySelector('.now-d'), np = svg.querySelector('.now-p'), nv = svg.querySelector('.now-v');
+  const tbl = svg.querySelector('.tbl'), asc = svg.querySelector('.asc'), rows = [...svg.querySelectorAll('.row')];
+  let cur = 0, tgt = 0, drawn = -1;
+  const sl = sliderCtl(ctl, 'Profondeur', 0, 20, 0.5, 0, v => { tgt = v; api.interacted(); });
+  function draw() {
+    const p = Pabs(cur), v = 6 / p, r = 62 * Math.sqrt(v / 6), y = yOf(cur) + r;
+    bl.setAttribute('transform', `translate(250 ${y})`);
+    ball.setAttribute('cy', -r); ball.setAttribute('r', r);
+    shine.setAttribute('cx', -r * .33); shine.setAttribute('cy', -r * 1.35); shine.setAttribute('rx', r * .19); shine.setAttribute('ry', r * .29);
+    vtxt.setAttribute('y', -r + 7); vtxt.setAttribute('font-size', Math.max(14, r * .36)); vtxt.textContent = numTxt(v) + ' L';
+    ghost.setAttribute('cy', y - r);
+    ghost.style.opacity = cur > 0.5 ? .55 : 0;
+    nd.textContent = Math.round(cur) + ' m';
+    np.textContent = 'Pression : ' + barTxt(p);
+    nv.textContent = 'Volume : ' + numTxt(v) + ' L';
+    rows.forEach(rw => rw.querySelector('rect').setAttribute('fill', Math.abs(+rw.dataset.d - cur) < 0.8 ? '#FFE3C7' : '#F1F6FA'));
+    sl.set(cur);
+  }
+  const stop = loop(dt => {
+    if (Math.abs(tgt - cur) > 0.01) cur += (tgt - cur) * Math.min(1, dt * 3.5); else cur = tgt;
+    if (cur !== drawn) { draw(); drawn = cur; }
+  });
+  draw();
+  return {
+    apply(a) {
+      if (a.depth !== undefined) { tgt = a.depth; }
+      tbl.style.transition = asc.style.transition = 'opacity .5s';
+      tbl.setAttribute('opacity', a.table ? 1 : 0);
+      svg.querySelector('.pnl').setAttribute('height', a.table ? 400 : 146);
+      asc.setAttribute('opacity', a.ascent ? 1 : 0);
+    },
+    destroy: stop
+  };
+};
+
+/* --- Oreille et masque --- */
+MAR.head = (root, ctl, api) => {
+  const svg = mkSVG(root, waterDefs('mh') + `
+    <rect width="800" height="500" fill="url(#mh-w)"/>
+    <g class="gauge">
+      <rect x="22" y="70" width="34" height="360" rx="17" fill="rgba(255,255,255,.2)"/>
+      <circle class="gdot" cx="39" cy="86" r="13" fill="#FF8A2B" stroke="#fff" stroke-width="3"/>
+      <text x="39" y="56" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">0 m</text>
+      <text x="39" y="458" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">10 m</text>
+    </g>
+    <g class="ear">
+      <rect x="76" y="40" width="340" height="430" rx="20" fill="#fff"/>
+      <text x="96" y="74" font-size="20" font-weight="900" fill="#0F2438">Oreille</text>
+      <g class="e-pill"><rect x="246" y="52" width="152" height="30" rx="15" fill="#22A06B"/><text x="322" y="72" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">Équilibrée</text></g>
+      <rect x="96" y="100" width="300" height="300" rx="26" fill="#FBE3D1"/>
+      <rect x="96" y="222" width="132" height="56" fill="#4AA8DC"/>
+      <text x="108" y="214" font-size="13" font-weight="800" fill="#8A5A3C">conduit (eau)</text>
+      <g class="e-arrows"></g>
+      <ellipse cx="290" cy="250" rx="54" ry="44" fill="#E9F8FF" stroke="#9CC9E3" stroke-width="2"/>
+      <text x="300" y="256" text-anchor="middle" font-size="14" font-weight="900" fill="#1C6FA8">air</text>
+      <path class="tube" d="M300 292 C 310 330 330 360 372 392" fill="none" stroke="#F3A8B5" stroke-width="12" stroke-linecap="round"/>
+      <text x="250" y="384" text-anchor="end" font-size="13" font-weight="800" fill="#8A5A3C">trompe d'Eustache</text>
+      <text x="258" y="400" text-anchor="end" font-size="12" font-weight="700" fill="#A07A60">(vers la gorge)</text>
+      <path class="tymp" d="M232 214 Q 232 250 232 286" fill="none" stroke="#C2410C" stroke-width="6" stroke-linecap="round"/>
+      <text x="232" y="204" text-anchor="middle" font-size="13" font-weight="900" fill="#C2410C">tympan</text>
+      <g class="e-air"></g>
+      <text class="e-diff" x="246" y="446" text-anchor="middle" font-size="14" font-weight="800" fill="#5A7088"></text>
+    </g>
+    <g class="mask">
+      <rect x="432" y="40" width="346" height="430" rx="20" fill="#fff"/>
+      <text x="452" y="74" font-size="20" font-weight="900" fill="#0F2438">Masque</text>
+      <g class="m-pill"><rect x="606" y="52" width="152" height="30" rx="15" fill="#22A06B"/><text x="682" y="72" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">Équilibré</text></g>
+      <rect x="452" y="100" width="306" height="300" rx="26" fill="#4AA8DC" opacity=".35"/>
+      <path class="m-pocket" d="" fill="#DDF6FF"/>
+      <path d="M478 400 L478 170 Q478 110 550 108 Q614 108 628 168 L632 192 Q626 204 630 214 L662 242 Q664 250 642 252 L646 262 Q642 268 638 270 L644 278 Q646 296 630 312 Q614 324 600 330 L596 400 Z" fill="#F5C8A5" stroke="#D9A07C" stroke-width="2"/>
+      <path d="M478 196 Q 474 106 552 104 Q 616 104 626 156 Q 586 132 544 142 Q 504 154 478 196 Z" fill="#5B3A29"/>
+      <ellipse class="m-red" cx="614" cy="206" rx="18" ry="14" fill="#E5484D" opacity="0"/>
+      <path d="M603 197 Q 613 192 623 197" fill="none" stroke="#5B3A29" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="615" cy="207" r="4" fill="#3A2A20"/>
+      <path d="M626 180 L 478 172" stroke="#22324A" stroke-width="8" stroke-linecap="round"/>
+      <path class="m-frame" d="" fill="none" stroke="#22324A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+      <line class="m-glass" x1="0" y1="168" x2="0" y2="234" stroke="#22324A" stroke-width="10" stroke-linecap="round"/>
+      <g class="m-air"></g>
+      <text class="m-diff" x="605" y="446" text-anchor="middle" font-size="14" font-weight="800" fill="#5A7088"></text>
+    </g>`);
+  const q = s => svg.querySelector(s);
+  const gdot = q('.gdot'), tymp = q('.tymp'), eArrows = q('.e-arrows'), eAir = q('.e-air'), tube = q('.tube');
+  const ePill = q('.e-pill'), mPill = q('.m-pill'), eDiff = q('.e-diff'), mDiff = q('.m-diff');
+  const pocket = q('.m-pocket'), frame = q('.m-frame'), mRed = q('.m-red'), mAir = q('.m-air'), glass = q('.m-glass');
+  const earG = q('.ear'), maskG = q('.mask');
+  let cur = 0, tgt = 0, pEar = 1, pMask = 1, parts = [], autoEar = false, autoMask = false;
+  const sl = sliderCtl(ctl, 'Profondeur', 0, 10, 0.5, 0, v => { tgt = v; api.interacted(); });
+  const bg = h('div', { class: 'ctl-group' }, ctl);
+  const bEar = h('button', { class: 'btn teal', type: 'button', text: 'Équilibrer les oreilles' }, bg);
+  const bMask = h('button', { class: 'btn teal', type: 'button', text: 'Souffler par le nez' }, bg);
+  bEar.addEventListener('click', () => { api.interacted(); if (Pabs(cur) - pEar > 0.005) { pEar = Pabs(cur); spawn('ear'); } });
+  bMask.addEventListener('click', () => { api.interacted(); if (Pabs(cur) - pMask > 0.005) { pMask = Pabs(cur); spawn('mask'); } });
+  function spawn(kind) {
+    for (let i = 0; i < 7; i++) parts.push({ kind, t: -i * 0.09, r: 3 + Math.random() * 2.5, dx: Math.random() * 10 - 5 });
+  }
+  function pill(g, diff, word) {
+    const [txt, col] = diff < 0.04 ? [word, '#22A06B'] : diff < 0.2 ? ['Ça appuie', '#F5A524'] : ['Douleur !', '#E5484D'];
+    g.querySelector('rect').setAttribute('fill', col);
+    g.querySelector('text').textContent = txt;
+  }
+  function draw() {
+    const P = Pabs(cur);
+    pEar = Math.min(pEar, P); pMask = Math.min(pMask, P); // à la remontée, l'air en trop s'échappe
+    if (autoEar) pEar = P;
+    if (autoMask) pMask = P;
+    gdot.setAttribute('cy', 86 + cur * 32.8);
+    const dE = P - pEar, dM = P - pMask;
+    const b = clamp(dE * 150, 0, 46);
+    tymp.setAttribute('d', `M232 214 Q ${232 + b * 2} 250 232 286`);
+    let ar = '';
+    if (dE > 0.02) for (let i = 0; i < 3; i++) { const y = 234 + i * 16; ar += `<line x1="${150}" y1="${y}" x2="${200 + b * .6}" y2="${y}" stroke="#fff" stroke-width="${2 + dE * 12}" stroke-linecap="round" marker-end="url(#mh-ah)"/>`; }
+    eArrows.innerHTML = ar;
+    pill(ePill, dE, 'Équilibrée'); pill(mPill, dM, 'Équilibré');
+    eDiff.textContent = dE < 0.04 ? 'Pression égale des deux côtés du tympan' : "L'eau pousse plus fort que l'air de l'oreille";
+    mDiff.textContent = dM < 0.04 ? 'Air du masque à la bonne pression' : 'Le masque se plaque sur le visage';
+    // masque : la poche d'air se comprime (Mariotte)
+    const k = pMask / P, gx = 632 + 52 * k;
+    pocket.setAttribute('d', `M624 170 L ${gx} 170 L ${gx} 234 L ${gx + 6} 250 L 646 260 L 640 252 L 630 214 L 626 204 L 632 192 L 626 176 Z`);
+    frame.setAttribute('d', `M624 170 L ${gx} 170 M ${gx} 234 L ${gx + 6} 250 L 646 260`);
+    glass.setAttribute('x1', gx); glass.setAttribute('x2', gx);
+    mRed.setAttribute('opacity', clamp((dM - 0.08) * 2.2, 0, .6));
+    sl.set(cur, numTxt(cur) + ' m · ' + barTxt(P));
+  }
+  const tubeLen = tube.getTotalLength();
+  const stop = loop(dt => {
+    if (Math.abs(tgt - cur) > 0.01) cur += (tgt - cur) * Math.min(1, dt * 3); else cur = tgt;
+    draw();
+    let se = '', sm = '';
+    parts = parts.filter(p => (p.t += dt) < 1);
+    parts.forEach(p => {
+      if (p.t < 0) return;
+      if (p.kind === 'ear') { const pt = tube.getPointAtLength(tubeLen * (1 - p.t)); se += `<circle cx="${pt.x}" cy="${pt.y}" r="${p.r}" class="bub" style="fill:#fff;stroke:#1C6FA8"/>`; }
+      else { const x = 650 + p.t * 6 + p.dx * .6, y = 252 - p.t * 70; sm += `<circle cx="${x}" cy="${y}" r="${p.r}" class="bub" style="stroke:#1C6FA8"/>`; }
+    });
+    eAir.innerHTML = se; mAir.innerHTML = sm;
+  });
+  return {
+    apply(a) {
+      const f = a.focus;
+      autoEar = f === 'mask'; autoMask = f === 'ear';
+      earG.setAttribute('class', 'ear ' + (f === 'mask' ? 'dimmed' : 'focused'));
+      maskG.setAttribute('class', 'mask ' + (f === 'ear' ? 'dimmed' : 'focused'));
+      bEar.style.display = f === 'mask' ? 'none' : '';
+      bMask.style.display = f === 'ear' ? 'none' : '';
+    },
+    destroy: stop
+  };
+};
+
+/* --- Poumons et remontée --- */
+MAR.lungs = (root, ctl, api) => {
+  const yOf = d => 96 + d * 34;
+  const svg = mkSVG(root, waterDefs('ml') + waterScene('ml', { w: 230 }) + `
+    <rect x="230" y="0" width="570" height="500" fill="#EAF6FD"/>
+    ${ruler([0, 5, 10], yOf, 30)}
+    <g class="dv" transform="translate(150 ${yOf(10)}) scale(.62)">${diverMarkup()}</g>
+    <g transform="translate(250 30)">
+      <rect x="0" y="0" width="300" height="440" rx="22" fill="#fff"/>
+      <path d="M60 430 L60 140 Q 60 80 150 70 Q 240 80 240 140 L240 430" fill="#FCE3D2" stroke="#E9B996" stroke-width="3"/>
+      <rect x="140" y="30" width="20" height="120" rx="8" fill="#F3A8B5"/>
+      <g class="lungs">
+        <path class="lg" d="M140 150 C 100 140 78 190 80 260 C 82 330 100 372 136 362 C 150 356 150 300 148 160 Z" fill="#FF8FA3" stroke="#E0607A" stroke-width="3"/>
+        <path class="lg" d="M160 150 C 200 140 222 190 220 260 C 218 330 200 372 164 362 C 150 356 150 300 152 160 Z" fill="#FF8FA3" stroke="#E0607A" stroke-width="3"/>
+        <path d="M150 150 L 120 200 M150 150 L 180 200 M120 200 L 105 240 M180 200 L 195 240" stroke="#E0607A" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path class="cracks" d="M96 250 L108 262 L100 276 L114 290 M206 240 L194 256 L204 270 L192 284" stroke="#fff" stroke-width="4" fill="none" opacity="0" stroke-linecap="round"/>
+      </g>
+      <g class="exh"></g>
+      <text x="150" y="410" text-anchor="middle" font-size="16" font-weight="900" fill="#8A5A3C">Poumons</text>
+    </g>
+    <g transform="translate(566 30)">
+      <rect x="0" y="0" width="218" height="440" rx="22" fill="#fff"/>
+      <text x="18" y="34" font-size="13" font-weight="800" fill="#5A7088">PROFONDEUR</text>
+      <text class="t-d" x="18" y="68" font-size="30" font-weight="900" fill="#0F2438">10 m</text>
+      <text class="t-p" x="18" y="94" font-size="15" font-weight="800" fill="#1C6FA8">2 bars</text>
+      <text x="18" y="136" font-size="13" font-weight="800" fill="#5A7088">VOLUME DE L'AIR</text>
+      <rect x="18" y="148" width="182" height="22" rx="11" fill="#EEF4F9"/>
+      <rect x="144" y="148" width="56" height="22" rx="0" fill="#FDE2E2"/>
+      <rect class="t-bar" x="18" y="148" width="100" height="22" rx="11" fill="#22A06B"/>
+      <line x1="144" x2="144" y1="142" y2="176" stroke="#E5484D" stroke-width="2" stroke-dasharray="3 3"/>
+      <text class="t-v" x="18" y="196" font-size="15" font-weight="900" fill="#0F2438">100 %</text>
+      <text x="200" y="196" text-anchor="end" font-size="11" font-weight="800" fill="#E5484D">zone de déchirure</text>
+      <foreignObject x="12" y="214" width="194" height="210"><div xmlns="http://www.w3.org/1999/xhtml" class="lung-status" style="font:800 16px/1.4 var(--font);color:#0F2438;padding:6px"></div></foreignObject>
+    </g>`);
+  const q = s => svg.querySelector(s);
+  const dv = q('.dv'), lungs = q('.lungs'), cracks = q('.cracks'), lgs = [...svg.querySelectorAll('.lg')], exh = q('.exh');
+  const tD = q('.t-d'), tP = q('.t-p'), tBar = q('.t-bar'), tV = q('.t-v'), status = q('.lung-status');
+  let depth = 10, ascending = false, blocked = false, p0 = 2, broken = false, t = 0, bubs = [];
+  const seg = segCtl(ctl, 'Respiration', [['n', 'Normale'], ['b', 'Bloquée']], 'n', v => { blocked = v === 'b'; p0 = Pabs(depth); api.interacted(); });
+  const bg = h('div', { class: 'ctl-group' }, ctl);
+  const bUp = h('button', { class: 'btn primary', type: 'button', text: 'Remonter' }, bg);
+  const bReset = h('button', { class: 'btn', type: 'button', text: 'Recommencer à 10 m' }, bg);
+  bUp.addEventListener('click', () => { ascending = true; api.interacted(); });
+  bReset.addEventListener('click', reset);
+  function reset() { depth = 10; ascending = false; broken = false; p0 = 2; blocked = false; seg.set('n'); }
+  const stop = loop(dt => {
+    t += dt;
+    if (ascending) { depth = Math.max(0, depth - dt * 1.8); if (depth === 0) ascending = false; }
+    const P = Pabs(depth);
+    let ratio = blocked ? p0 / P : 1;
+    if (blocked && ratio >= 1.3) broken = true;
+    if (!blocked && !broken) ratio = 1;
+    if (broken) ratio = Math.max(ratio, 1.3);
+    const s = (blocked || broken) ? Math.min(1 + (ratio - 1) * .8, 1.32) : 1 + Math.sin(t * 2.1) * .035;
+    lungs.setAttribute('transform', `translate(150 260) scale(${s.toFixed(3)}) translate(-150 -260)`);
+    const col = broken ? '#E5484D' : ratio > 1.15 ? '#FF6B81' : '#FF8FA3';
+    lgs.forEach(l => l.setAttribute('fill', col));
+    cracks.setAttribute('opacity', broken ? 1 : 0);
+    lungs.classList.toggle('shake', broken);
+    dv.setAttribute('transform', `translate(150 ${yOf(depth)}) scale(.62)`);
+    tD.textContent = (Math.round(depth * 10) / 10 >= 1 ? Math.round(depth) : numTxt(depth)) + ' m';
+    tP.textContent = barTxt(P);
+    const pct = Math.round(ratio * 100);
+    tBar.setAttribute('width', clamp(182 * ratio / 1.5, 22, 182));
+    tBar.setAttribute('fill', broken ? '#E5484D' : ratio > 1.15 ? '#F5A524' : '#22A06B');
+    tV.textContent = pct + ' %';
+    setHTML(status, broken ? '<span style="color:#E5484D">Surpression pulmonaire ! L\'air dilaté a déchiré les poumons.</span>'
+      : blocked ? (ascending ? "Respiration bloquée : l'air se dilate et étire les poumons…" : 'Respiration bloquée. Appuie sur Remonter.')
+      : ascending ? "Tu respires normalement : l'air en trop sort à chaque expiration." : depth === 0 && !broken ? 'Arrivé en surface sans dommage.' : 'Choisis ta respiration, puis remonte.');
+    // bulles expirées en respiration normale
+    if (!blocked && Math.random() < dt * (ascending ? 9 : 3)) bubs.push({ x: 290 + 150 + 8, y: 60, r: 3 + Math.random() * 4 + (ascending ? 2 : 0), v: 40 + Math.random() * 30 });
+    bubs = bubs.filter(b => (b.y -= b.v * dt) > -10);
+    exh.innerHTML = bubs.map(b => `<circle cx="${b.x - 290 + Math.sin(b.y / 9) * 3}" cy="${b.y}" r="${b.r}" class="bub" style="stroke:#1C6FA8"/>`).join('');
+  });
+  return { apply() {}, destroy: stop };
+};
+
+/* --- Consommation d'air --- */
+MAR.conso = (root, ctl, api) => {
+  const cols = [[0, 140], [10, 400], [20, 660]];
+  const yOf = d => 104 + d * 7;
+  const svg = mkSVG(root, waterDefs('mc') + waterScene('mc', { top: 50 }) + cols.map(([d, x]) => `
+    <g transform="translate(${x} 0)">
+      <rect x="-104" y="${yOf(d) - 52}" width="208" height="32" rx="16" fill="rgba(4,32,58,.55)"/>
+      <text x="0" y="${yOf(d) - 31}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${d === 0 ? 'Surface' : d + ' m'} · ${barTxt(Pabs(d))}</text>
+      <g transform="translate(0 ${yOf(d)}) scale(.7)">${diverMarkup()}</g>
+      <g transform="translate(0 386) scale(.9)">
+        <circle r="74" fill="#fff" stroke="#22324A" stroke-width="6"/>
+        ${(() => { let s = ''; for (let v = 0; v <= 200; v += 25) { const a = (-210 + v / 200 * 240) * Math.PI / 180; const r1 = 62, r2 = v % 50 === 0 ? 50 : 56; s += `<line x1="${Math.cos(a) * r1}" y1="${Math.sin(a) * r1}" x2="${Math.cos(a) * r2}" y2="${Math.sin(a) * r2}" stroke="#22324A" stroke-width="${v % 50 === 0 ? 3 : 2}"/>`; if (v % 50 === 0) s += `<text x="${Math.cos(a) * 38}" y="${Math.sin(a) * 38 + 5}" text-anchor="middle" font-size="12" font-weight="800" fill="#22324A">${v}</text>`; } return s; })()}
+        <path d="M ${Math.cos(-210 * Math.PI / 180) * 66} ${Math.sin(-210 * Math.PI / 180) * 66} A 66 66 0 0 1 ${Math.cos(-150 * Math.PI / 180) * 66} ${Math.sin(-150 * Math.PI / 180) * 66}" stroke="#E5484D" stroke-width="7" fill="none"/>
+        <line class="needle" x1="0" y1="0" x2="0" y2="-54" stroke="#E5484D" stroke-width="4" stroke-linecap="round"/>
+        <circle r="7" fill="#22324A"/>
+        <text x="0" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#5A7088">bar</text>
+      </g>
+      <text class="rest" x="0" y="474" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">200 bars</text>
+      <text class="mult" x="0" y="494" text-anchor="middle" font-size="13" font-weight="800" fill="#BFE6FB">se vide ×${Pabs(d)}</text>
+    </g>`).join('') + `
+    <g transform="translate(400 22)"><rect x="-80" y="-16" width="160" height="32" rx="16" fill="#fff"/><text class="clock" text-anchor="middle" y="6" font-size="16" font-weight="900" fill="#0F2438">0 min</text></g>`);
+  const needles = [...svg.querySelectorAll('.needle')], rests = [...svg.querySelectorAll('.rest')], clock = svg.querySelector('.clock');
+  let tmin = 0, running = false;
+  const DUR = 20, RATE = 20, TANK = 12; // 20 min, 20 L/min en surface, bouteille 12 L (valeurs illustratives)
+  const bg = h('div', { class: 'ctl-group' }, ctl);
+  const bGo = h('button', { class: 'btn teal', type: 'button', text: 'Respirer 20 minutes' }, bg);
+  const bR = h('button', { class: 'btn', type: 'button', text: 'Recommencer' }, bg);
+  h('span', { class: 'note', text: 'Hypothèse : 20 L/min en surface, bouteille de 12 L à 200 bars.' }, ctl);
+  bGo.addEventListener('click', () => { if (tmin >= DUR) tmin = 0; running = true; api.interacted(); });
+  bR.addEventListener('click', () => { tmin = 0; running = false; draw(); });
+  function draw() {
+    cols.forEach(([d], i) => {
+      const left = Math.max(0, 200 - RATE * Pabs(d) * tmin / TANK);
+      const a = -210 + left / 200 * 240;
+      needles[i].setAttribute('transform', `rotate(${a + 90})`);
+      rests[i].textContent = Math.round(left) + ' bars';
+    });
+    clock.textContent = Math.round(tmin) + ' min';
+  }
+  const stop = loop(dt => { if (running) { tmin = Math.min(DUR, tmin + dt * 2.5); if (tmin >= DUR) running = false; draw(); } });
+  draw();
+  return { apply() {}, destroy: stop };
+};
+
+/* ===== Chapitre 3 : Archimède ===== */
+const ARC = {};
+SCENES.archimede = (root, ctl, api) => {
+  let mode = null, sub = null;
+  return {
+    apply(a) {
+      const m = a.mode || 'objects';
+      const key = m + '|' + (a.controls || []).join(',') + '|' + JSON.stringify(a.start || {});
+      if (key !== mode) {
+        if (sub) sub.destroy();
+        root.querySelectorAll('svg.main').forEach(e => e.remove());
+        ctl.innerHTML = '';
+        mode = key; sub = ARC[m](root, ctl, api, a);
+      }
+      sub.apply(a);
+    },
+    destroy() { if (sub) sub.destroy(); }
+  };
+};
+
+/* --- Trois objets --- */
+ARC.objects = (root, ctl, api) => {
+  const cols = [
+    { x: 160, name: 'Caillou', to: 412, p: 84, a: 34, lab: 'Caillou : négative', col: '#E5484D' },
+    { x: 400, name: 'Ballon', to: 66, p: 30, a: 84, lab: 'Ballon : positive', col: '#1C6FA8' },
+    { x: 640, name: 'Plongeur équilibré', to: 250, p: 58, a: 58, lab: 'Plongeur : neutre', col: '#22A06B' }
+  ];
+  const ball = `<circle r="30" fill="#fff" stroke="#22324A" stroke-width="2.5"/><path d="M0 -30 A30 30 0 0 1 26 15 L0 0 Z" fill="#FF5D73"/><path d="M26 15 A30 30 0 0 1 -26 15 L0 0 Z" fill="#FFD23F"/><path d="M-26 15 A30 30 0 0 1 0 -30 L0 0 Z" fill="#13B5A6"/><circle r="7" fill="#fff" stroke="#22324A" stroke-width="2"/>`;
+  const stone = `<path d="M-30 6 Q -32 -18 -8 -24 Q 18 -30 28 -10 Q 36 10 18 22 Q -10 30 -30 6 Z" fill="#8A96A3" stroke="#56616D" stroke-width="3"/><path d="M-12 -12 Q -2 -16 6 -12" stroke="#B6C0CA" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const svg = mkSVG(root, waterDefs('ao') + waterScene('ao', { sand: true }) + `
+    <g transform="translate(24 20)"><rect width="300" height="30" rx="15" fill="rgba(255,255,255,.92)"/>
+      <line x1="20" y1="15" x2="44" y2="15" stroke="#E5484D" stroke-width="5" marker-end="url(#ao-ah)"/><text x="52" y="20" font-size="13" font-weight="900" fill="#0F2438">Poids</text>
+      <line x1="112" y1="15" x2="136" y2="15" stroke="#1C6FA8" stroke-width="5" marker-end="url(#ao-ah)"/><text x="144" y="20" font-size="13" font-weight="900" fill="#0F2438">Poussée d'Archimède</text></g>
+    ${cols.map((c, i) => `
+      <g class="obj o${i}" transform="translate(${c.x} 250)">
+        <g class="shape">${i === 0 ? stone : i === 1 ? ball : `<g transform="scale(.8)">${diverMarkup()}</g>`}</g>
+        <g class="arr">
+          <line x1="-11" y1="0" x2="-11" y2="${c.p}" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".8"/>
+          <line class="ap" x1="-11" y1="0" x2="-11" y2="${c.p}" stroke="#E5484D" stroke-width="7" marker-end="url(#ao-ah)"/>
+          <line x1="11" y1="0" x2="11" y2="${-c.a}" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".8"/>
+          <line class="aa" x1="11" y1="0" x2="11" y2="${-c.a}" stroke="#1C6FA8" stroke-width="7" marker-end="url(#ao-ah)"/>
+          <circle r="5" fill="#0F2438"/>
+        </g>
+      </g>
+      <g transform="translate(${c.x} 478)">
+        <rect x="-100" y="-17" width="200" height="32" rx="16" fill="rgba(4,32,58,.8)"/>
+        <text y="5" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${c.name}</text>
+      </g>
+      <g class="lab" transform="translate(${c.x} 478)" opacity="0">
+        <rect x="-100" y="-17" width="200" height="32" rx="16" fill="${c.col}"/>
+        <text y="5" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${c.lab}</text>
+      </g>`).join('')}`);
+  const objs = [...svg.querySelectorAll('.obj')], labs = [...svg.querySelectorAll('.lab')];
+  let t = 0;
+  const bg = h('div', { class: 'ctl-group' }, ctl);
+  h('button', { class: 'btn', type: 'button', text: 'Rejouer l\'expérience' }, bg).addEventListener('click', () => { t = 0; api.interacted(); });
+  const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  const stop = loop(dt => {
+    t += dt; if (t > 8) t = 0;
+    const k = ease(clamp((t - 0.8) / 3, 0, 1));
+    cols.forEach((c, i) => {
+      let y = 250 + (c.to - 250) * k;
+      if (i === 2) y = 250 + Math.sin(t * 1.6) * 4;
+      if (i === 1 && k >= 1) y = c.to + Math.sin(t * 2.4) * 2;
+      objs[i].setAttribute('transform', `translate(${c.x} ${y.toFixed(1)})`);
+      const arr = objs[i].querySelector('.arr');
+      arr.setAttribute('opacity', i === 2 ? 1 : (t < 0.8 + 3 ? 1 : 0));
+      objs[i].style.opacity = t > 7.6 ? (8 - t) / .4 : t < .3 ? t / .3 : 1;
+    });
+  });
+  return {
+    apply(a) { labs.forEach(l => { l.style.transition = 'opacity .5s'; l.setAttribute('opacity', a.labels ? 1 : 0); }); },
+    destroy: stop
+  };
+};
+
+/* --- Simulateur de flottabilité --- */
+ARC.sim = (root, ctl, api, A) => {
+  const PHY = { M0: 82, Vbase: 77, Vneo: 7, lungs: { e: 2.0, n: 3.0, i: 4.0 } }; // valeurs illustratives
+  const st0 = A.start || {};
+  const S = { depth: 0, v: 0, lest: 7, water: 'mer', g: 0, lungT: 'n', lung: 3.0 };
+  const rho = () => S.water === 'mer' ? 1.025 : 1.0;
+  const P = () => Pabs(S.depth);
+  const vol = () => PHY.Vbase + S.lung + PHY.Vneo / P() + S.g / P();
+  const buoy = () => rho() * vol() - (PHY.M0 + S.lest);
+  const surfB = () => rho() * (PHY.Vbase + PHY.lungs.n + PHY.Vneo) - (PHY.M0 + S.lest); // en surface, gilet vide, poumons normaux
+  function reset() {
+    Object.assign(S, { depth: st0.depth || 0, v: 0, lest: st0.lest ?? 7, water: st0.water || 'mer', g: st0.gilet || 0, lungT: 'n', lung: 3.0 });
+    if (st0.neutral) S.g = Math.max(0, ((PHY.M0 + S.lest) / rho() - PHY.Vbase - PHY.lungs.n - PHY.Vneo / P()) * P());
+    if (segL) segL.set('n');
+    if (lestCtl) lestCtl.set(S.lest, S.lest + ' kg');
+    if (segW) segW.set(S.water);
+  }
+  const yOf = d => 76 + d * 17.8;
+  const svg = mkSVG(root, waterDefs('as') + waterScene('as', { sand: true, w: 540 }) + `
+    <rect x="540" y="0" width="260" height="500" fill="#EAF6FD"/>
+    ${ruler([0, 5, 10, 15, 20], yOf, 30)}
+    <g class="net"><line class="netl" x1="0" y1="0" x2="0" y2="0" stroke-width="8" marker-end="url(#as-ah)" stroke-linecap="round"/></g>
+    <g class="dv">${diverMarkup()}</g>
+    <g class="sp-alert" opacity="0"><rect x="150" y="14" width="300" height="34" rx="17" fill="#E5484D"/><text x="300" y="37" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">Remontée trop rapide !</text></g>
+    <g transform="translate(552 14)">
+      <rect width="236" height="472" rx="18" fill="#fff"/>
+      <text x="16" y="30" font-size="12" font-weight="800" fill="#5A7088">PROFONDEUR</text>
+      <text class="h-d" x="16" y="62" font-size="30" font-weight="900" fill="#0F2438">0 m</text>
+      <text class="h-mv" x="220" y="60" text-anchor="end" font-size="14" font-weight="900" fill="#5A7088">Stable</text>
+      <text x="16" y="96" font-size="12" font-weight="800" fill="#5A7088">FLOTTABILITÉ</text>
+      <rect x="16" y="106" width="68" height="16" rx="8" fill="#FDE2E2"/><rect x="84" y="106" width="68" height="16" fill="#DDF5E9"/><rect x="152" y="106" width="68" height="16" rx="8" fill="#DCEBFA"/>
+      <rect x="84" y="106" width="68" height="16" fill="#DDF5E9"/>
+      <path class="h-needle" d="M0 -6 L7 -18 L-7 -18 Z" fill="#0F2438" transform="translate(118 122)"/>
+      <text x="22" y="140" font-size="11" font-weight="800" fill="#E5484D">coule</text><text x="118" y="140" text-anchor="middle" font-size="11" font-weight="800" fill="#22A06B">neutre</text><text x="214" y="140" text-anchor="end" font-size="11" font-weight="800" fill="#1C6FA8">monte</text>
+      <text class="h-b" x="16" y="164" font-size="15" font-weight="900" fill="#0F2438">Neutre</text>
+      <line x1="16" x2="220" y1="180" y2="180" stroke="#E3ECF3"/>
+      ${['Poumons', 'Lest', 'Gilet', 'Néoprène', 'Eau'].map((n, i) => `<text x="16" y="${206 + i * 26}" font-size="14" font-weight="800" fill="#5A7088">${n}</text><text class="h-${i}" x="220" y="${206 + i * 26}" text-anchor="end" font-size="14" font-weight="900" fill="#0F2438"></text>`).join('')}
+      <foreignObject x="8" y="332" width="220" height="134"><div xmlns="http://www.w3.org/1999/xhtml" class="h-msg" style="font:800 14px/1.35 var(--font);color:#0F2438;padding:8px;border-radius:12px;background:#F1F6FA;min-height:118px"></div></foreignObject>
+    </g>`);
+  const q = s => svg.querySelector(s);
+  const dv = q('.dv'), gil = q('.d-gilet'), netl = q('.netl'), hd = q('.h-d'), hmv = q('.h-mv'), hneedle = q('.h-needle'), hb = q('.h-b'), hmsg = q('.h-msg'), alert = q('.sp-alert');
+  const hv = [0, 1, 2, 3, 4].map(i => q('.h-' + i));
+  const C = A.controls || [];
+  let segL = null, lestCtl = null, segW = null;
+  if (C.includes('lungs')) segL = segCtl(ctl, 'Respiration', [['e', 'Expirer à fond'], ['n', 'Normale'], ['i', 'Inspirer à fond']], 'n', v => { S.lungT = v; api.interacted(); });
+  if (C.includes('lest')) lestCtl = sliderCtl(ctl, 'Lest', 0, 12, 1, 7, v => { S.lest = v; lestCtl.set(v, v + ' kg'); api.interacted(); }, 'kg');
+  if (C.includes('water')) segW = segCtl(ctl, 'Eau', [['mer', 'De mer'], ['douce', 'Douce']], 'mer', v => { S.water = v; api.interacted(); });
+  if (C.includes('gilet')) {
+    const g = h('div', { class: 'ctl-group' }, ctl);
+    h('span', { class: 'ctl-label', text: 'Gilet' }, g);
+    h('button', { class: 'btn teal small', type: 'button', text: 'Gonfler' }, g).addEventListener('click', () => { S.g += P() * 1.0; api.interacted(); });
+    h('button', { class: 'btn small', type: 'button', text: 'Purger' }, g).addEventListener('click', () => { S.g = Math.max(0, S.g - P() * 1.0); api.interacted(); });
+  }
+  h('button', { class: 'btn small', type: 'button', text: 'Recommencer' }, h('div', { class: 'ctl-group' }, ctl)).addEventListener('click', reset);
+  reset();
+  let fast = 0;
+  const K = 0.24, Cd = 0.8;
+  const stop = loop(dt => {
+    for (let i = 0; i < 2; i++) {          // le temps de la simulation passe deux fois plus vite
+      S.lung += (PHY.lungs[S.lungT] - S.lung) * Math.min(1, dt * 1.6);
+      const B = buoy();
+      S.v += (K * B - Cd * S.v) * dt;
+      S.depth -= S.v * dt;
+      if (S.depth <= 0) { S.depth = 0; if (S.v > 0) S.v = 0; }
+      if (S.depth >= 20) { S.depth = 20; if (S.v < 0) S.v = 0; }
+    }
+    const B = buoy(), y = S.depth <= 0 ? yOf(0) - Math.max(0, Math.min(B, 3)) * 1.5 : yOf(S.depth);
+    dv.setAttribute('transform', `translate(290 ${y.toFixed(1)})`);
+    const vg = S.g / P();
+    gil.style.transform = `scale(${(1 + vg * .07).toFixed(3)})`;
+    const L = clamp(Math.abs(B) * 26, 0, 110);
+    const atRest = (S.depth <= 0 && B > 0) || (S.depth >= 20 && B < 0);
+    netl.setAttribute('x1', 290); netl.setAttribute('x2', 290);
+    netl.setAttribute('y1', y + (B > 0 ? -40 : 40)); netl.setAttribute('y2', y + (B > 0 ? -40 - L : 40 + L));
+    netl.setAttribute('stroke', B > 0 ? '#9FD8FF' : '#FF8A8A');
+    netl.style.opacity = L < 6 || atRest ? 0 : .95;
+    hd.textContent = (S.depth > 0 && S.depth < 1 ? numTxt(S.depth) : Math.round(S.depth)) + ' m';
+    hneedle.setAttribute('transform', `translate(${(118 + clamp(B, -3, 3) / 3 * 100).toFixed(1)} 122)`);
+    hb.textContent = Math.abs(B) < 0.15 ? 'Neutre' : B > 0 ? 'Positive : tu montes' : 'Négative : tu coules';
+    hb.setAttribute('fill', Math.abs(B) < 0.15 ? '#22A06B' : B > 0 ? '#1C6FA8' : '#E5484D');
+    const v = S.v;
+    const tooFast = v > 0.75 && S.depth > 0;
+    fast = tooFast ? 1.2 : Math.max(0, fast - dt);
+    alert.setAttribute('opacity', fast > 0 ? 1 : 0);
+    hmv.textContent = S.depth <= 0 && v >= 0 ? 'En surface' : S.depth >= 20 && v <= 0 ? 'Au fond' : Math.abs(v) < 0.06 ? 'Stable' : v > 0 ? (tooFast ? 'Monte trop vite !' : 'Monte') : 'Descend';
+    hmv.setAttribute('fill', tooFast ? '#E5484D' : '#5A7088');
+    hv[0].textContent = { e: 'expirés', n: 'normaux', i: 'gonflés' }[S.lungT];
+    hv[1].textContent = S.lest + ' kg';
+    hv[2].textContent = vg < 0.05 ? 'vide' : numTxt(vg) + ' L';
+    hv[3].textContent = Math.round(100 / P()) + ' %';
+    hv[4].textContent = S.water === 'mer' ? 'de mer' : 'douce';
+    let msg = '';
+    if (C.includes('lest')) {
+      const sb = surfB();
+      msg = sb >= 1 ? '<span style="color:#1C6FA8">Pas assez de lest : même en expirant, tu restes en surface.</span>'
+        : sb >= 0 ? '<span style="color:#22A06B">Lestage correct : tu flottes en respirant normalement et tu descends en expirant.</span>'
+        : '<span style="color:#E5484D">Trop de lest : tu coules même en respirant normalement.</span>';
+    } else if (C.includes('gilet')) {
+      msg = tooFast ? '<span style="color:#E5484D">Purge ton gilet : l\'air se dilate et accélère ta remontée.</span>'
+        : S.depth >= 20 && B < 0 ? 'Tu touches le fond. Gonfle un peu ton gilet pour te stabiliser.'
+        : Math.abs(B) < 0.25 && S.depth > 0.5 ? '<span style="color:#22A06B">Bien stabilisé !</span>'
+        : B < 0 && S.depth > 0 ? 'Tu descends : ta combinaison se comprime et tu deviens plus lourd.'
+        : B > 0 && S.depth > 0 ? "Tu montes : l'air du gilet se dilate." : 'Expire à fond pour quitter la surface.';
+    } else {
+      msg = S.lungT === 'i' ? 'Poumons gonflés : ton volume augmente, la poussée aussi.' : S.lungT === 'e' ? 'Poumons vidés : ton volume diminue, tu deviens plus lourd.' : 'Respiration normale.';
+    }
+    setHTML(hmsg, msg);
+  });
+  return { apply() {}, destroy: stop };
+};
+
+/* ===== Chapitre 4 : Henry ===== */
+const HEN = {};
+SCENES.henry = (root, ctl, api) => {
+  let mode = null, sub = null;
+  return {
+    apply(a) {
+      const m = a.mode || 'soda';
+      if (m !== mode) {
+        if (sub) sub.destroy();
+        root.querySelectorAll('svg.main').forEach(e => e.remove());
+        ctl.innerHTML = '';
+        mode = m; sub = HEN[m](root, ctl, api, a);
+      }
+      sub.apply(a);
+    },
+    destroy() { if (sub) sub.destroy(); }
+  };
+};
+
+/* --- Bouteille de soda (analogie) --- */
+HEN.soda = (root, ctl, api) => {
+  const bottle = 'M238 92 L238 140 Q238 160 210 180 Q190 194 190 230 L190 420 Q190 446 216 446 L304 446 Q330 446 330 420 L330 230 Q330 194 310 180 Q282 160 282 140 L282 92 Z';
+  const svg = mkSVG(root, `<defs><clipPath id="hs-c"><path d="${bottle}"/></clipPath>
+      <linearGradient id="hs-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EC"/><stop offset="1" stop-color="#FCE9CF"/></linearGradient></defs>
+    <rect width="800" height="500" fill="url(#hs-bg)"/>
+    <rect x="80" y="456" width="360" height="16" rx="8" fill="#E2C9A6"/>
+    <g clip-path="url(#hs-c)">
+      <rect x="180" y="168" width="160" height="290" fill="#C8EE8F" opacity=".9"/>
+      <g class="dis"></g>
+      <g class="bubs"></g>
+    </g>
+    <path d="${bottle}" fill="rgba(255,255,255,.18)" stroke="#5E8C3A" stroke-width="4"/>
+    <path d="M206 250 L206 400" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/>
+    <g class="foam"></g>
+    <g class="cap"><rect x="230" y="70" width="60" height="26" rx="6" fill="#E5484D" stroke="#B8333A" stroke-width="3"/><path d="M236 78 V90 M246 78 V90 M256 78 V90 M266 78 V90 M276 78 V90 M284 78 V90" stroke="#B8333A" stroke-width="2"/></g>
+    <g transform="translate(470 60)">
+      <rect width="300" height="380" rx="18" fill="#fff"/>
+      <text x="20" y="38" font-size="13" font-weight="800" fill="#5A7088">PRESSION DANS LA BOUTEILLE</text>
+      <rect x="20" y="50" width="260" height="20" rx="10" fill="#EEF4F9"/><rect class="b-p" x="20" y="50" width="260" height="20" rx="10" fill="#1C6FA8"/>
+      <text x="20" y="114" font-size="13" font-weight="800" fill="#5A7088">GAZ DISSOUS DANS LE LIQUIDE</text>
+      <rect x="20" y="126" width="260" height="20" rx="10" fill="#EEF4F9"/><rect class="b-d" x="20" y="126" width="260" height="20" rx="10" fill="#5E8C3A"/>
+      <foreignObject x="12" y="170" width="276" height="200"><div xmlns="http://www.w3.org/1999/xhtml" class="s-msg" style="font:800 16px/1.4 var(--font);color:#0F2438;padding:8px"></div></foreignObject>
+    </g>`);
+  const q = s => svg.querySelector(s);
+  const dis = q('.dis'), bubsG = q('.bubs'), foamG = q('.foam'), cap = q('.cap'), bP = q('.b-p'), bD = q('.b-d'), msg = q('.s-msg');
+  const PMAX = 3.5;
+  let pb, D, mode, t, bubs, foam, capT, dots;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function reset() {
+    pb = PMAX; D = 1; mode = 'closed'; t = 0; bubs = []; foam = 0; capT = 0;
+    dots = Array.from({ length: 110 }, () => ({ x: rnd(196, 324), y: rnd(186, 440) }));
+  }
+  reset();
+  const bg = h('div', { class: 'ctl-group' }, ctl);
+  const bFast = h('button', { class: 'btn danger', type: 'button', text: "Ouvrir d'un coup" }, bg);
+  const bSlow = h('button', { class: 'btn teal', type: 'button', text: 'Dévisser doucement' }, bg);
+  const bRe = h('button', { class: 'btn', type: 'button', text: 'Refermer une bouteille neuve' }, bg);
+  bFast.addEventListener('click', () => { if (mode === 'closed') { mode = 'fast'; t = 0; api.interacted(); } });
+  bSlow.addEventListener('click', () => { if (mode === 'closed') { mode = 'slow'; t = 0; api.interacted(); } });
+  bRe.addEventListener('click', reset);
+  const stop = loop(dt => {
+    t += dt;
+    if (mode === 'fast') pb = Math.max(1, pb - dt * 12);
+    if (mode === 'slow') pb = Math.max(1, pb - dt * 0.42);
+    const Deq = pb / PMAX;               // loi de Henry : gaz dissous proportionnel à la pression
+    const sup = Math.max(0, D - Deq);
+    const out = sup * (mode === 'fast' ? 1.6 : 1.1) * dt;
+    D -= out;
+    let spawn = out * 520;
+    while (spawn > 0 && bubs.length < 220) { if (spawn < 1 && Math.random() > spawn) break; spawn -= 1; bubs.push({ x: rnd(198, 322), y: rnd(250, 440), r: rnd(2, mode === 'fast' ? 6 : 4), v: rnd(60, mode === 'fast' ? 260 : 120) }); }
+    if (mode === 'closed' && Math.random() < dt * 1.5) bubs.push({ x: rnd(198, 322), y: 440, r: 1.8, v: 50 });
+    if (mode === 'fast') foam = Math.min(1, foam + sup * dt * 3.2); else foam = Math.max(0, foam - dt * 0.12);
+    bubs = bubs.filter(b => (b.y -= b.v * dt) > 170);
+    bubsG.innerHTML = bubs.map(b => `<circle cx="${(b.x + Math.sin(b.y / 11) * 2).toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r.toFixed(1)}" fill="#fff" fill-opacity=".7" stroke="#6FA34A" stroke-width="1"/>`).join('');
+    const nd = Math.round(dots.length * D);
+    dis.innerHTML = dots.slice(0, nd).map(d => `<circle cx="${d.x}" cy="${d.y}" r="1.8" fill="#3E6B1F" opacity=".5"/>`).join('');
+    // mousse qui déborde
+    if (foam > 0.02) {
+      let s = '';
+      const n = Math.round(foam * 26);
+      for (let i = 0; i < n; i++) { const a = i / 26; const x = 260 + Math.sin(i * 2.3) * (14 + a * 40) ; const y = 92 - foam * 40 + (i % 5) * 9 + a * 60; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(9 + (i % 3) * 3).toFixed(0)}" fill="#fff" stroke="#E2EBD4" stroke-width="1.5"/>`; }
+      foamG.innerHTML = s;
+    } else foamG.innerHTML = '';
+    // bouchon
+    if (mode === 'fast') { capT = Math.min(1, capT + dt * 3); cap.setAttribute('transform', `translate(${capT * 120} ${-capT * 60}) rotate(${capT * 200} 260 83)`); cap.style.opacity = 1 - capT * .9; }
+    else if (mode === 'slow') { const k = 1 - (pb - 1) / (PMAX - 1); cap.setAttribute('transform', `rotate(${(k * 25).toFixed(1)} 260 83) translate(0 ${-k * 6})`); cap.style.opacity = 1; }
+    else { cap.setAttribute('transform', ''); cap.style.opacity = 1; }
+    bP.setAttribute('width', 20 + 240 * (pb - 1) / (PMAX - 1));
+    bD.setAttribute('width', Math.max(20, 260 * D));
+    const m = mode === 'closed' ? 'Bouteille fermée : forte pression, le gaz reste dissous.'
+      : mode === 'fast' ? (foam > 0.25 ? '<span style="color:#E5484D">La pression chute d\'un coup : le gaz sort en masse et déborde en mousse.</span>' : 'Pression retombée : il reste peu de gaz dissous.')
+      : (pb > 1.01 ? 'La pression baisse lentement : le gaz sort en petites bulles, sans déborder.' : '<span style="color:#22A06B">Ouverte sans débordement : le gaz a eu le temps de s\'échapper.</span>');
+    setHTML(msg, m);
+  });
+  return {
+    apply(a) { bg.style.display = a.closed ? 'none' : ''; },
+    destroy: stop
+  };
+};
+
+/* --- Azote dans les tissus --- */
+HEN.body = (root, ctl, api) => {
+  const TAU = 6, K = 20, LIM = 1.5;      // modèle simplifié et illustratif
+  const tx = t => 70 + t * 6.4, dy = d => 70 + d * 6;
+  const svg = mkSVG(root, `<rect width="800" height="500" fill="#EAF6FD"/>
+    <rect x="20" y="20" width="510" height="196" rx="18" fill="#fff"/>
+    <text x="40" y="48" font-size="13" font-weight="800" fill="#5A7088">LA PLONGÉE</text>
+    <rect x="70" y="${dy(0)}" width="440" height="${dy(20) - dy(0)}" fill="#DCEFFB"/>
+    <line x1="70" x2="510" y1="${dy(0)}" y2="${dy(0)}" stroke="#1C6FA8" stroke-width="2"/>
+    <text x="62" y="${dy(0) + 5}" text-anchor="end" font-size="12" font-weight="800" fill="#5A7088">0 m</text>
+    <text x="62" y="${dy(20) + 5}" text-anchor="end" font-size="12" font-weight="800" fill="#5A7088">20 m</text>
+    <line x1="70" x2="510" y1="${dy(3)}" y2="${dy(3)}" stroke="#7C4DDB" stroke-dasharray="4 4" opacity=".5"/>
+    <text x="508" y="${dy(3) - 4}" text-anchor="end" font-size="11" font-weight="800" fill="#7C4DDB">palier 3 m</text>
+    <path class="trace" d="" fill="none" stroke="#FF8A2B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle class="me" r="8" fill="#FF8A2B" stroke="#fff" stroke-width="3"/>
+    <rect x="20" y="232" width="510" height="250" rx="18" fill="#fff"/>
+    <text x="40" y="260" font-size="13" font-weight="800" fill="#5A7088">LES TISSUS</text>
+    <g transform="translate(40 330)">
+      <path d="M22 0 C 0 -4 -6 30 0 60 C 6 80 24 74 26 60 Z M34 0 C 56 -4 62 30 56 60 C 50 80 32 74 30 60 Z" fill="#FF8FA3" stroke="#E0607A" stroke-width="2"/>
+      <text x="28" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#8A5A3C">poumons</text>
+    </g>
+    <g class="flow"><line x1="140" x2="104" y1="364" y2="364" stroke="#7C8CFF" stroke-width="5" marker-end="url(#hb-ah)"/></g>
+    <rect x="150" y="272" width="364" height="196" rx="16" fill="#FCE3D2"/>
+    <g class="dots"></g><g class="bb"></g>
+    <defs><marker id="hb-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker></defs>
+    <g transform="translate(548 20)">
+      <rect width="232" height="462" rx="18" fill="#fff"/>
+      <text x="16" y="32" font-size="12" font-weight="800" fill="#5A7088">PROFONDEUR</text>
+      <text class="t-d" x="16" y="64" font-size="30" font-weight="900" fill="#0F2438">0 m</text>
+      <text x="16" y="100" font-size="12" font-weight="800" fill="#5A7088">AZOTE DANS LES TISSUS</text>
+      <rect x="16" y="110" width="200" height="22" rx="11" fill="#EEF4F9"/>
+      <rect class="t-n" x="16" y="110" width="40" height="22" rx="11" fill="#7C8CFF"/>
+      <line class="t-lim" x1="100" x2="100" y1="104" y2="138" stroke="#E5484D" stroke-width="3"/>
+      <text class="t-limt" x="100" y="154" text-anchor="middle" font-size="11" font-weight="900" fill="#E5484D">seuil critique de l'ADD</text>
+      <text x="16" y="186" font-size="12" font-weight="800" fill="#5A7088">SURPLUS DE BULLES</text>
+      <text class="t-b" x="16" y="214" font-size="22" font-weight="900" fill="#0F2438">0</text>
+      <foreignObject x="8" y="226" width="216" height="230"><div xmlns="http://www.w3.org/1999/xhtml" style="font:800 15px/1.4 var(--font);color:#0F2438;padding:8px"><div class="t-msg"></div><div style="font:700 12px/1.35 var(--font);color:#5A7088;margin-top:10px">Modèle simplifié pour illustrer la loi de Henry.</div></div></foreignObject>
+    </g>`);
+  const q = s => svg.querySelector(s);
+  const trace = q('.trace'), me = q('.me'), dotsG = q('.dots'), bbG = q('.bb'), flow = q('.flow line');
+  const tD = q('.t-d'), tN = q('.t-n'), tLim = q('.t-lim'), tLimT = q('.t-limt'), tB = q('.t-b'), tMsg = q('.t-msg');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let S, pts, dots, bubbles, plan;
+  function base() {
+    S = { t: 0, depth: 0, n: K, gasB: 0, phase: 'surface', result: '' };
+    pts = [[0, 0]]; bubbles = []; plan = [];
+    dots = Array.from({ length: K }, () => newDot(true));
+  }
+  function newDot(inside) { return { x: inside ? rnd(166, 498) : 150, y: rnd(288, 452), vx: rnd(-12, 12), vy: rnd(-12, 12), st: inside ? 'in' : 'enter' }; }
+  function loaded() {           // au fond, déjà chargé en azote
+    base();
+    S.phase = 'bottom';
+    for (let t = 0; t <= 18; t += 0.05) { const d = Math.min(20, t * 5); S.n += (K * Pabs(d) - S.n) / TAU * 0.05; S.t = t; S.depth = d; }
+    pts = [[0, 0], [4, 20], [S.t, 20]];
+    dots = Array.from({ length: Math.round(S.n) }, () => newDot(true));
+  }
+  function go(segments, phase) { plan = segments.slice(); S.phase = phase; S.result = ''; }
+  base();
+  const bg = h('div', { class: 'ctl-group' }, ctl);
+  const bDive = h('button', { class: 'btn primary', type: 'button', text: 'Plonger à 20 m' }, bg);
+  const bSlow = h('button', { class: 'btn teal', type: 'button', text: 'Remontée lente avec palier' }, bg);
+  const bFast = h('button', { class: 'btn danger', type: 'button', text: 'Remontée rapide' }, bg);
+  const bBack = h('button', { class: 'btn', type: 'button', text: 'Revenir au fond' }, bg);
+  bDive.addEventListener('click', () => { base(); go([[20, 4]], 'descent'); api.interacted(); });
+  bSlow.addEventListener('click', () => { if (S.depth < 19) loaded(); go([[3, 17], [3, 8, 'palier'], [0, 3]], 'slow'); api.interacted(); });
+  bFast.addEventListener('click', () => { if (S.depth < 19) loaded(); go([[0, 2]], 'fast'); api.interacted(); });
+  bBack.addEventListener('click', () => { loaded(); });
+  let seg = null;
+  const stop = loop(dt => {
+    // déplacement selon le plan [profondeur cible, durée]
+    if (!seg && plan.length) { const [to, dur, tag] = plan.shift(); seg = { from: S.depth, to, dur, k: 0, tag }; }
+    if (seg) {
+      seg.k = Math.min(1, seg.k + dt / seg.dur);
+      S.depth = seg.from + (seg.to - seg.from) * seg.k;
+      S.palier = seg.tag === 'palier';
+      if (seg.k >= 1) { seg = null; if (!plan.length) { if (S.phase === 'descent') S.phase = 'bottom'; else if (S.phase === 'slow' || S.phase === 'fast') S.phase = S.phase + 'Done'; } }
+    }
+    if (S.phase !== 'surface') S.t += dt;
+    const P = Pabs(S.depth), T = K * P, lim = LIM * T;
+    S.n += (T - S.n) / TAU * dt;                 // échange avec le sang
+    if (S.n > lim) { const x = (S.n - lim) * 0.9 * dt; S.n -= x; S.gasB += x; }   // sursaturation : des bulles se forment
+    if (S.gasB > 0 && S.phase === 'fastDone') S.gasB += 0; // les bulles restent
+    if (S.phase !== 'surface' && S.t < 68) { const last = pts[pts.length - 1]; if (S.t - last[0] > 0.2) pts.push([S.t, S.depth]); }
+    trace.setAttribute('d', pts.map((p, i) => (i ? 'L' : 'M') + tx(p[0]).toFixed(1) + ' ' + dy(p[1]).toFixed(1)).join(' ') + ` L ${tx(Math.min(S.t, 68)).toFixed(1)} ${dy(S.depth).toFixed(1)}`);
+    me.setAttribute('cx', tx(Math.min(S.t, 68))); me.setAttribute('cy', dy(S.depth));
+    // points d'azote
+    const target = Math.round(S.n);
+    const live = dots.filter(d => d.st !== 'leave');
+    if (live.length < target) dots.push(newDot(false));
+    else if (live.length > target) { const d = live.find(d => d.st === 'in'); if (d) d.st = (S.gasB > 0 && S.n >= lim * .98) ? 'bub' : 'leave'; }
+    dots.forEach(d => {
+      if (d.st === 'enter') { d.x += 90 * dt; if (d.x > 166) d.st = 'in'; }
+      else if (d.st === 'leave') { d.x -= 120 * dt; }
+      else { d.x += d.vx * dt; d.y += d.vy * dt; if (d.x < 162 || d.x > 502) d.vx *= -1; if (d.y < 284 || d.y > 456) d.vy *= -1; }
+    });
+    dots = dots.filter(d => d.st !== 'bub' && d.x > 104);
+    dotsG.innerHTML = dots.map(d => `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="4" fill="#7C8CFF" opacity="${d.st === 'leave' ? .5 : .9}"/>`).join('');
+    // bulles
+    const nb = Math.round(S.gasB / 2.2);
+    while (bubbles.length < nb) bubbles.push({ x: rnd(180, 480), y: rnd(300, 440), r: 3, ph: Math.random() * 6 });
+    bubbles.forEach(b => { b.r = Math.min(16, b.r + dt * 9); b.ph += dt * 3; });
+    bbG.innerHTML = bubbles.map(b => `<circle cx="${(b.x + Math.sin(b.ph) * 2).toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r.toFixed(1)}" fill="#fff" fill-opacity=".85" stroke="#E5484D" stroke-width="2.5"/>`).join('');
+    // flux sang / poumons
+    const inflow = T > S.n + 0.5, outflow = S.n > T + 0.5;
+    flow.setAttribute('x1', inflow ? 104 : 140); flow.setAttribute('x2', inflow ? 140 : 104);
+    flow.style.opacity = inflow || outflow ? 1 : .15;
+    // panneau
+    tD.textContent = Math.round(S.depth) + ' m';
+    const sc = v => 16 + 200 * clamp(v / 92, 0, 1);
+    tN.setAttribute('width', Math.max(22, sc(S.n) - 16));
+    tN.setAttribute('fill', S.n > lim * .9 ? '#E5484D' : '#7C8CFF');
+    tLim.setAttribute('x1', sc(lim)); tLim.setAttribute('x2', sc(lim)); tLimT.setAttribute('x', clamp(sc(lim), 60, 172));
+    tB.textContent = bubbles.length;
+    const m = S.phase === 'surface' ? "En surface, les tissus contiennent un peu d'azote, en équilibre avec l'air."
+      : S.phase === 'descent' ? "La pression augmente : l'azote se dissout dans les tissus."
+      : S.phase === 'bottom' ? 'Au fond, les tissus continuent de se charger en azote.'
+      : S.phase === 'slow' ? (S.palier ? "Palier à 3 m : on laisse à l'azote le temps de sortir." : "Remontée lente : l'azote ressort et part vers les poumons.")
+      : S.phase === 'fast' ? "Remontée rapide : l'azote n'a pas le temps de sortir…"
+      : S.phase === 'slowDone' ? (bubbles.length ? 'Quelques bulles se sont formées.' : '<span style="color:#22A06B">En surface sans accident : l\'azote a eu le temps de s\'éliminer.</span>')
+      : '<span style="color:#E5484D">Trop de bulles se sont formées dans les tissus : risque d\'accident de désaturation !</span>';
+    setHTML(tMsg, m);
+  });
+  return {
+    apply(a) {
+      const ph = a.phase;
+      bDive.style.display = ph === 'dive' ? '' : 'none';
+      bSlow.style.display = bFast.style.display = bBack.style.display = ph === 'ascent' ? '' : 'none';
+      if (ph === 'ascent' && S.phase === 'surface') loaded();
+    },
+    destroy: stop
+  };
+};
+
+/* ===== Quiz ===== */
+SCENES.quiz = (root, ctl, api) => {
+  const box = h('div', { class: 'quiz' }, root);
+  let i = 0, score = 0;
+  function showQ() {
+    ctl.innerHTML = '';
+    const q = QUIZ[i];
+    box.innerHTML = `<div class="qhead"><span>Question ${i + 1} / ${QUIZ.length}${q.bonus ? ' · bonus' : ''}</span><span>Score : ${score}</span></div>
+      <div class="qbar"><i style="width:${i / QUIZ.length * 100}%"></i></div><h2>${escapeHTML(fr(q.q))}</h2><div class="opts"></div>`;
+    const opts = box.querySelector('.opts');
+    q.o.forEach((o, k) => {
+      const b = h('button', { class: 'opt', type: 'button', html: `<b>${'ABC'[k]}</b><span>${escapeHTML(fr(o))}</span>` }, opts);
+      b.addEventListener('click', () => answer(k));
+    });
+  }
+  function answer(k) {
+    const q = QUIZ[i], ok = k === q.a;
+    if (ok) score++;
+    box.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === q.a) b.classList.add('good'); else if (j === k) b.classList.add('bad'); });
+    box.querySelector('.qhead span:last-child').textContent = 'Score : ' + score;
+    api.say({ id: q.id, text: q.exp, mood: ok ? 'wow' : 'worried', badge: ok ? { cls: 'ok', txt: 'Bonne réponse' } : { cls: 'ko', txt: 'Pas tout à fait' } });
+    ctl.innerHTML = '';
+    const nb = h('button', { class: 'btn primary', type: 'button', text: i < QUIZ.length - 1 ? 'Question suivante ›' : 'Voir mon score ›' }, ctl);
+    nb.addEventListener('click', () => { i++; if (i < QUIZ.length) showQ(); else end(); });
+    nb.focus();
+  }
+  function end() {
+    ctl.innerHTML = '';
+    const r = QUIZ_END.find(e => score >= e.min);
+    box.innerHTML = `<div class="final"><div class="score">${score}/${QUIZ.length}</div><h2>${score >= 9 ? 'Excellent !' : score >= 6 ? 'Bien joué !' : 'Continue tes efforts !'}</h2><p>${escapeHTML(fr(r.text))}</p></div>`;
+    const g = h('div', { class: 'ctl-group' }, ctl);
+    h('button', { class: 'btn primary', type: 'button', text: 'Recommencer le quiz' }, g).addEventListener('click', () => { i = 0; score = 0; showQ(); });
+    h('button', { class: 'btn', type: 'button', text: 'Revoir les chapitres' }, g).addEventListener('click', () => api.goChapter('intro'));
+    api.say({ id: r.id, text: r.text, mood: r.mood });
+  }
+  return { start(step) { i = 0; score = 0; showQ(); api.say(step); }, apply() {}, destroy() {} };
+};
+
+/* ===== Moteur du module ===== */
+const AUDIO_DIR = 'audio/';      // dossier des enregistrements, à côté du fichier HTML
+const AUDIO_EXT = '.mp3';        // format attendu : audio/<id>.mp3
+
+const $ = s => document.querySelector(s);
+const state = { c: 0, s: 0, scene: null, sceneName: '', visited: new Set(), ids: false };
+let hippo, brandHippo;
+
+/* ---------- Voix ---------- */
+const Voice = {
+  rec: true, tts: false, muted: false, audio: null, tok: 0, last: null,
+  play(id, text) {
+    this.stop();
+    this.last = { id, text };
+    const tok = ++this.tok;
+    if (this.muted) { hippo.talkFor(Math.min(5000, 35 * text.length)); return; }
+    if (this.rec) {
+      const a = new Audio();
+      this.audio = a;
+      a.addEventListener('ended', () => { if (tok === this.tok) this.done(); });
+      a.src = AUDIO_DIR + id + AUDIO_EXT;
+      a.play().then(() => {
+        if (tok !== this.tok) { a.pause(); return; }
+        hippo.talk(true); setVoiceState('rec');
+      }).catch(() => { if (tok === this.tok) this.fallback(text, tok); });
+    } else this.fallback(text, tok);
+  },
+  fallback(text, tok) {
+    if (this.tts && 'speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(text.replace(/ /g, ' '));
+      u.lang = 'fr-FR'; u.rate = 1; u.pitch = 1.25;
+      const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang));
+      if (v) u.voice = v;
+      u.onstart = () => { if (tok === this.tok) { hippo.talk(true); setVoiceState('tts'); } };
+      u.onend = () => { if (tok === this.tok) this.done(); };
+      speechSynthesis.speak(u);
+    } else {
+      setVoiceState('none');
+      hippo.talkFor(Math.min(5000, 35 * text.length));
+    }
+  },
+  done() { hippo.stopTalk(); setVoiceState('idle'); },
+  stop() {
+    this.tok++;
+    if (this.audio) { this.audio.pause(); this.audio.removeAttribute('src'); this.audio = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (hippo) hippo.stopTalk();
+    setVoiceState('idle');
+  },
+  replay() { if (this.last) this.play(this.last.id, this.last.text); }
+};
+function setVoiceState(s) {
+  const d = $('.voice-dot'), t = $('.voice-txt');
+  if (!d) return;
+  d.classList.toggle('on', s === 'rec' || s === 'tts');
+  t.textContent = Voice.muted ? 'Voix coupée' : s === 'rec' ? 'Voix enregistrée' : s === 'tts' ? 'Voix de synthèse' : '';
+}
+
+/* ---------- Bulle ---------- */
+function say({ id, text, mood, hint, badge }) {
+  const bt = $('.bubble-text');
+  bt.classList.remove('enter'); void bt.offsetWidth; bt.classList.add('enter');
+  const t = fr(text);
+  bt.innerHTML = (badge ? `<span class="badge ${badge.cls}">${badge.txt}</span><br>` : '') + escapeHTML(t) +
+    (hint ? `<div class="hint">${escapeHTML(fr(hint))}</div>` : '');
+  $('.bubble-id').textContent = state.ids ? 'Bulle ' + id : '';
+  hippo.setMood(mood || 'happy');
+  hippo.bounce();
+  Voice.play(id, t);
+}
+function escapeHTML(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* ---------- Navigation ---------- */
+const api = {
+  get visited() { return state.visited; },
+  goChapter(id) { const i = CHAPTERS.findIndex(c => c.id === id); if (i >= 0) { state.c = i; state.s = 0; render(); } },
+  interacted() { const h = $('.hint'); if (h) h.style.opacity = .55; $('#next').classList.add('pulse'); },
+  say
+};
+function render() {
+  const chap = CHAPTERS[state.c], step = chap.steps[state.s];
+  state.visited.add(chap.id);
+  const sceneName = step.scene || chap.scene;
+  const root = $('#scene'), ctl = $('#controls');
+  if (sceneName !== state.sceneName || chap.id === 'intro' || step.rebuild) {
+    if (state.scene && state.scene.destroy) state.scene.destroy();
+    root.innerHTML = ''; ctl.innerHTML = '';
+    state.scene = SCENES[sceneName](root, ctl, api);
+    state.sceneName = sceneName;
+  }
+  root.querySelectorAll('.overlay-card').forEach(e => e.remove());
+  root.classList.toggle('dim', !!step.recap);
+  ctl.style.visibility = step.recap ? 'hidden' : '';
+  if (step.recap) {
+    const card = h('div', { class: 'overlay-card' }, root);
+    card.innerHTML = `<h2><span style="color:${chap.color}">●</span> Ce que je retiens</h2><ul>${step.recap.map(r => `<li>${escapeHTML(fr(r))}</li>`).join('')}</ul>`;
+  } else if (state.scene.apply) state.scene.apply(step.act || {});
+  // barre du haut + points
+  $('.chap-label').textContent = chap.num ? (chap.id === 'quiz' ? 'Quiz final' : `Chapitre ${chap.num} · ${chap.title}`) : 'Bienvenue';
+  const dots = $('.dots'); dots.innerHTML = '';
+  chap.steps.forEach((_, i) => h('i', { class: i < state.s ? 'done' : i === state.s ? 'cur' : '' }, dots));
+  $('#prev').disabled = state.c === 0 && state.s === 0;
+  const last = state.c === CHAPTERS.length - 1 && state.s === chap.steps.length - 1;
+  $('#next .lbl').textContent = last ? 'Sommaire' : (state.s === chap.steps.length - 1 ? 'Chapitre suivant' : 'Suivant');
+  $('#next').classList.remove('pulse');
+  if (chap.id !== 'quiz') say(step);
+  else state.scene.start(step);
+}
+function next() {
+  const chap = CHAPTERS[state.c];
+  if (state.s < chap.steps.length - 1) state.s++;
+  else if (state.c < CHAPTERS.length - 1) { state.c++; state.s = 0; }
+  else { state.c = 0; state.s = 0; }
+  render();
+}
+function prev() {
+  if (state.s > 0) state.s--;
+  else if (state.c > 0) { state.c--; state.s = CHAPTERS[state.c].steps.length - 1; }
+  render();
+}
+
+/* ---------- Démarrage ---------- */
+function openModal(id) { $(id).classList.add('open'); }
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+function init() {
+  // bulles d'ambiance
+  const bb = $('.bg-bubbles');
+  for (let i = 0; i < 16; i++) {
+    const s = 6 + Math.random() * 22;
+    h('span', { style: `left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s` }, bb);
+  }
+  hippo = createHippo($('#hippo'));
+  createHippo($('#welcome-hippo')).setMood('happy');
+  brandHippo = createHippo($('#brand-hippo'));
+  // sources
+  $('#src-list').innerHTML = SOURCES.map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${escapeHTML(s.t)}</a><br><span class="note">${escapeHTML(fr(s.use))}</span></li>`).join('');
+  // événements
+  $('#start').addEventListener('click', () => { $('.welcome').classList.add('hide'); render(); });
+  $('#next').addEventListener('click', next);
+  $('#prev').addEventListener('click', prev);
+  $('#btn-menu').addEventListener('click', () => api.goChapter('intro'));
+  $('#btn-src').addEventListener('click', () => openModal('#m-src'));
+  $('#btn-voice').addEventListener('click', () => openModal('#m-voice'));
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('.close')) closeModals(); }));
+  $('#replay').addEventListener('click', () => Voice.replay());
+  $('#mute').addEventListener('click', () => {
+    Voice.muted = !Voice.muted;
+    $('#mute').classList.toggle('sel', Voice.muted);
+    $('#mute .mlbl').textContent = Voice.muted ? 'Son coupé' : 'Couper le son';
+    if (Voice.muted) Voice.stop(); setVoiceState('idle');
+  });
+  $('#opt-rec').addEventListener('change', e => { Voice.rec = e.target.checked; });
+  $('#opt-tts').addEventListener('change', e => { Voice.tts = e.target.checked; if ('speechSynthesis' in window) speechSynthesis.getVoices(); });
+  $('#opt-ids').addEventListener('change', e => { state.ids = e.target.checked; render(); });
+  if (!('speechSynthesis' in window)) { $('#opt-tts').disabled = true; $('#tts-note').textContent = "Ce navigateur ne propose pas de voix de synthèse."; }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModals();
+    if ($('.welcome:not(.hide)') || document.querySelector('.modal.open')) return;
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+}
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- LeSacA Hub · © 2026 Dr LESACA Julien. Tous droits réservés. Voir LICENSE. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeSacA Hub</title>
+<meta name="copyright" content="© 2026 Dr LESACA Julien. Tous droits réservés.">
+<meta name="author" content="Dr LESACA Julien">
+<meta name="description" content="Les fiches, vidéos et modules d'information que votre médecin vous recommande.">
+<meta name="theme-color" content="#1A5596">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/atkinson.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" aria-live="polite">
+  <div class="loading wrap"><img src="icons/logo-512.png" alt="" width="96" height="96"><p>Ouverture du sac…</p></div>
+</div>
+
+<dialog id="dlg-code" aria-labelledby="dlg-code-title">
+  <form id="form-code" novalidate>
+    <h2 id="dlg-code-title">Ajouter un parcours</h2>
+    <p class="dlg-lead">Tapez le code imprimé sur la carte remise par votre médecin.</p>
+    <label for="code-input">Code</label>
+    <input id="code-input" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Exemple : ABCD-EFGH-JKMN">
+    <p class="err" id="code-err" role="alert"></p>
+    <div class="scan" id="scan-box" hidden>
+      <video id="scan-video" playsinline muted></video>
+      <p>Visez le QR code de la carte.</p>
+    </div>
+    <div class="dlg-actions">
+      <button type="submit" class="btn primary" id="code-ok">Ajouter</button>
+      <button type="button" class="btn ghost" id="scan-btn" hidden>Scanner le QR code</button>
+      <button type="button" class="btn quiet" id="code-cancel">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-remove" aria-labelledby="dlg-remove-title">
+  <form id="form-remove">
+    <h2 id="dlg-remove-title">Retirer ce parcours ?</h2>
+    <p class="dlg-lead" id="remove-text"></p>
+    <div class="dlg-actions">
+      <button type="submit" class="btn primary" id="remove-ok">Retirer</button>
+      <button type="button" class="btn quiet" id="remove-cancel">Garder</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<noscript><p class="wrap">LeSacA Hub a besoin de JavaScript. Activez-le dans les réglages de votre navigateur.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

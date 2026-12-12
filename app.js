@@ -1,0 +1,394 @@
+/* LeSacA Hub · © 2026 Dr LESACA Julien. Tous droits réservés. Voir LICENSE. */
+/* LeSacA Hub : application patient.
+   Le catalogue (catalog.json) décrit les parcours. Un parcours s'ouvre avec un code :
+   l'application compare l'empreinte SHA-256 du code saisi aux empreintes du catalogue.
+   Rien n'est envoyé au serveur : les parcours ouverts et les contenus vus restent sur le téléphone. */
+{
+  'use strict';
+
+  const STORE_KEY = 'lesacahub.v1';
+  const $ = (s) => document.querySelector(s);
+  const app = $('#app');
+  let catalog = null;
+  let pendingCode = null;
+
+  /* ---------- stockage local ---------- */
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (s && Array.isArray(s.ouverts) && s.vus) return s;
+    } catch (e) { /* stockage indisponible */ }
+    return { ouverts: [], vus: {} };
+  }
+  const state = loadState();
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* rien */ } }
+  function markSeen(id, n) {
+    const v = state.vus[id] || (state.vus[id] = []);
+    if (!v.includes(n)) { v.push(n); saveState(); }
+  }
+
+  /* ---------- outils ---------- */
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const inline = (s) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+  /* Texte simple : « ## » = intertitre, « - » = liste, ligne vide = nouveau paragraphe, **gras** */
+  function md(src) {
+    let html = '', para = [], list = [];
+    const flushP = () => { if (para.length) { html += `<p>${inline(para.join(' '))}</p>`; para = []; } };
+    const flushL = () => { if (list.length) { html += `<ul>${list.map((l) => `<li>${inline(l)}</li>`).join('')}</ul>`; list = []; } };
+    esc(src).split('\n').forEach((raw) => {
+      const line = raw.trim();
+      if (!line) { flushP(); flushL(); }
+      else if (line.startsWith('## ')) { flushP(); flushL(); html += `<h2>${inline(line.slice(3))}</h2>`; }
+      else if (line.startsWith('- ')) { flushP(); list.push(line.slice(2)); }
+      else { flushL(); para.push(line); }
+    });
+    flushP(); flushL();
+    return html;
+  }
+
+  const normalize = (code) => String(code || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9]/g, '');
+  async function sha256hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  const ICONS = {
+    texte: '<path d="M5 6h14M5 10h14M5 14h10M5 18h7"/>',
+    image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5 4 3.5 3-2.5 4 3.5"/>',
+    animation: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5h4.5M3.5 14.5h4.5M16 9.5h4.5M16 14.5h4.5"/>',
+    video: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
+    module: '<path d="M12 3.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/>',
+    lien: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    document: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/>'
+  };
+  const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.texte}</svg>`;
+  const SVG_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  const SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Déjà vu"><circle cx="12" cy="12" r="9.5" stroke-width="1.8"/><path d="M7.8 12.3l2.8 2.8 5.6-5.8"/></svg>';
+  const SVG_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="S\'ouvre dans une autre application"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  const SVG_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const TYPE_LABEL = { texte: 'Texte', image: 'Image', animation: 'Animation', video: 'Vidéo', module: 'Module interactif', lien: 'Lien', document: 'Document PDF' };
+  const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+
+  /* ---------- parcours visibles ---------- */
+  const byId = (id) => catalog.parcours.find((p) => p.id === id);
+  const isOpen = (p) => !!p && (p.ouvert || state.ouverts.includes(p.id));
+  function visibleParcours() {
+    const unlocked = state.ouverts.map(byId).filter(Boolean).reverse();
+    const free = catalog.parcours.filter((p) => p.ouvert && !state.ouverts.includes(p.id));
+    return { unlocked, free };
+  }
+  const isExternal = (c) => c.type === 'lien' || c.type === 'document';
+  const hrefOf = (c) => c.url || c.fichier || '#';
+
+  async function tryCode(code) {
+    const n = normalize(code);
+    if (n.length < 4) return { err: 'Le code compte au moins 4 lettres ou chiffres. Vérifiez la carte de votre médecin.' };
+    let h;
+    try { h = await sha256hex(`${catalog.sel}:${n}`); }
+    catch (e) { return { err: 'Ce navigateur ne peut pas vérifier le code. Ouvrez LeSacA Hub dans Chrome à jour.' }; }
+    const p = catalog.parcours.find((x) => (x.codes || []).includes(h));
+    if (!p) return { err: 'Ce code ne correspond à aucun parcours. Vérifiez chaque caractère, ou demandez une nouvelle carte à votre médecin.' };
+    const already = state.ouverts.includes(p.id);
+    if (!already) { state.ouverts.push(p.id); saveState(); }
+    return { p, already };
+  }
+
+  /* ---------- écrans ---------- */
+  function pocketHTML(p) {
+    const n = (p.contenus || []).length;
+    const seen = (state.vus[p.id] || []).filter((i) => i < n).length;
+    const pct = n ? Math.round((seen / n) * 100) : 0;
+    return `<a class="pocket" href="#parcours-${esc(p.id)}">
+      ${p.sousTitre ? `<span class="sub">${esc(p.sousTitre)}</span>` : ''}
+      <h2>${esc(p.titre)}</h2>
+      ${p.resume ? `<p>${esc(p.resume)}</p>` : ''}
+      <span class="meta"><span>${plural(n, 'contenu', 'contenus')}, ${seen} vu${seen > 1 ? 's' : ''}</span><span class="meter" aria-hidden="true"><i style="width:${pct}%"></i></span></span>
+    </a>`;
+  }
+  const addTile = (first) => `<button type="button" class="pocket empty" data-add>
+      <span class="plus">${SVG_PLUS}</span>
+      <h2>${first ? 'Ajouter mon premier parcours' : 'Ajouter un parcours'}</h2>
+      <p>Scannez le QR code ou tapez le code imprimé sur la carte remise par votre médecin.</p>
+    </button>`;
+
+  function renderHome() {
+    document.title = 'LeSacA Hub';
+    const { unlocked, free } = visibleParcours();
+    const first = unlocked.length === 0;
+    const tiles = first ? [addTile(true), ...free.map(pocketHTML)] : [...unlocked.map(pocketHTML), addTile(false), ...free.map(pocketHTML)];
+    app.innerHTML = `
+      <header class="band"><div class="wrap brand">
+        <img src="icons/logo-512.png" alt="" width="104" height="104">
+        <div><h1>LeSacA Hub</h1><p>Les fiches, vidéos et modules que votre médecin vous recommande.</p></div>
+      </div></header>
+      <main class="wrap">
+        <h2 class="section-title">Mes parcours</h2>
+        <div class="pockets">${tiles.join('')}</div>
+      </main>
+      <footer class="wrap foot"><a href="#confidentialite">Vos données et la confidentialité</a><span>Contenus mis à jour le ${esc(catalog.miseAJour || '')}</span><span>© 2026 Dr LESACA Julien. Tous droits réservés.</span></footer>`;
+  }
+
+  function renderParcours(p) {
+    document.title = `${p.titre} · LeSacA Hub`;
+    const seen = state.vus[p.id] || [];
+    const rows = (p.contenus || []).map((c, i) => {
+      const ext = isExternal(c);
+      const attrs = ext ? `href="${esc(hrefOf(c))}" target="_blank" rel="noopener" data-ext="${i}"` : `href="#contenu-${i}-${esc(p.id)}"`;
+      const label = TYPE_LABEL[c.type] || 'Contenu';
+      const extra = c.duree ? `, ${esc(c.duree)}` : '';
+      const mark = seen.includes(i) ? `<span class="seen">${SVG_CHECK}</span>` : ext ? `<span class="ext-mark">${SVG_OUT}</span>` : '<span></span>';
+      return `<li><a class="item" ${attrs}><span class="ico">${svg(c.type)}</span><span><strong>${esc(c.titre)}</strong><span class="label">${label}${extra}</span></span>${mark}</a></li>`;
+    }).join('');
+    app.innerHTML = `
+      <header class="band"><div class="wrap">
+        <a class="back" href="#accueil">${SVG_BACK}Mes parcours</a>
+        ${p.sousTitre ? `<p class="kicker">${esc(p.sousTitre)}</p>` : ''}
+        <h1 class="title">${esc(p.titre)}</h1>
+        ${p.description ? `<p class="lead">${esc(p.description)}</p>` : ''}
+      </div></header>
+      <main class="wrap">
+        <div class="panel"><ol class="items">${rows}</ol></div>
+        ${p.ouvert ? '' : `<button type="button" class="remove" data-remove="${esc(p.id)}">Retirer ce parcours de ce téléphone</button>`}
+      </main>`;
+  }
+
+  function contentBody(c) {
+    switch (c.type) {
+      case 'texte': return md(c.texte || '');
+      case 'image':
+      case 'animation':
+        return `<figure><img src="${esc(c.fichier)}" alt="${esc(c.alt || '')}" loading="lazy">${c.legende ? `<figcaption>${esc(c.legende)}</figcaption>` : ''}</figure>${c.texte ? md(c.texte) : ''}`;
+      case 'video':
+        return `<figure><video controls playsinline preload="metadata" ${c.affiche ? `poster="${esc(c.affiche)}"` : ''} src="${esc(c.fichier)}"></video>${c.legende ? `<figcaption>${esc(c.legende)}</figcaption>` : ''}</figure>
+          <p class="note-video">La vidéo demande une connexion internet.</p>${c.texte ? md(c.texte) : ''}`;
+      default:
+        return `<div class="linkcard"><p>${esc(c.description || '')}</p><a class="btn primary" href="${esc(hrefOf(c))}" target="_blank" rel="noopener">${esc(c.bouton || 'Ouvrir')}</a><span class="url">${esc(hrefOf(c))}</span></div>`;
+    }
+  }
+
+  function renderContent(p, n) {
+    const c = p.contenus[n];
+    markSeen(p.id, n);
+    document.title = `${c.titre} · LeSacA Hub`;
+    if (c.type === 'module') {
+      app.innerHTML = `<div class="viewer">
+        <div class="viewer-bar"><a class="back" href="#parcours-${esc(p.id)}">${SVG_BACK}Fermer</a><span class="t">${esc(c.titre)}</span><a class="alone" href="${esc(c.fichier)}" target="_blank" rel="noopener">Ouvrir seul</a></div>
+        <iframe src="${esc(c.fichier)}" title="${esc(c.titre)}" allow="fullscreen; autoplay"></iframe>
+      </div>`;
+      return;
+    }
+    const prev = n > 0 ? p.contenus[n - 1] : null;
+    const next = n < p.contenus.length - 1 ? p.contenus[n + 1] : null;
+    const link = (c2, i, cls, word) => {
+      if (!c2) return '';
+      const href = isExternal(c2) ? `href="${esc(hrefOf(c2))}" target="_blank" rel="noopener" data-ext="${i}"` : `href="#contenu-${i}-${esc(p.id)}"`;
+      return `<a class="${cls}" ${href}><small>${word}</small><b>${esc(c2.titre)}</b></a>`;
+    };
+    app.innerHTML = `
+      <header class="band"><div class="wrap">
+        <a class="back" href="#parcours-${esc(p.id)}">${SVG_BACK}${esc(p.titre)}</a>
+        <p class="kicker">${TYPE_LABEL[c.type] || 'Contenu'}${c.duree ? `, ${esc(c.duree)}` : ''}</p>
+        <h1 class="title">${esc(c.titre)}</h1>
+      </div></header>
+      <main class="wrap">
+        <article class="reader">${contentBody(c)}</article>
+        <nav class="pager" aria-label="Contenus du parcours">${link(prev, n - 1, 'prev', 'Précédent')}${link(next, n + 1, 'next', 'Suivant')}</nav>
+      </main>`;
+  }
+
+  function renderPrivacy() {
+    document.title = 'Vos données · LeSacA Hub';
+    app.innerHTML = `
+      <header class="band"><div class="wrap">
+        <a class="back" href="#accueil">${SVG_BACK}Mes parcours</a>
+        <h1 class="title">Vos données</h1>
+      </div></header>
+      <main class="wrap"><article class="reader">${md(catalog.confidentialite || '')}
+        <p><a href="confidentialite.html">Politique de confidentialité complète</a></p></article></main>`;
+  }
+
+  function renderError() {
+    app.innerHTML = `<main class="wrap"><div class="notice" style="margin-top:40px">
+      <h2>Les contenus ne se chargent pas</h2>
+      <p>LeSacA Hub n'arrive pas à télécharger la liste des parcours. Vérifiez votre connexion internet, puis réessayez.</p>
+      <button type="button" class="btn primary" id="retry">Réessayer</button></div></main>`;
+    $('#retry').addEventListener('click', boot);
+  }
+
+  /* ---------- navigation ---------- */
+  function route() {
+    if (!catalog) return;
+    const h = decodeURIComponent(location.hash.slice(1));
+    let m;
+    if (h.startsWith('code-')) { pendingCode = h.slice(5); location.replace('#accueil'); return; }
+    if ((m = h.match(/^parcours-(.+)$/))) {
+      const p = byId(m[1]);
+      if (isOpen(p)) renderParcours(p); else { renderHome(); toast('Ce parcours demande un code.'); }
+    } else if ((m = h.match(/^contenu-(\d+)-(.+)$/))) {
+      const p = byId(m[2]), n = +m[1];
+      if (isOpen(p) && p.contenus[n]) renderContent(p, n); else renderHome();
+    } else if (h === 'confidentialite') renderPrivacy();
+    else renderHome();
+    window.scrollTo(0, 0);
+    if (pendingCode) { const c = pendingCode; pendingCode = null; applyCode(c); }
+  }
+
+  async function applyCode(code) {
+    const r = await tryCode(code);
+    if (r.err) { openCodeDialog(code, r.err); return; }
+    toast(r.already ? `« ${r.p.titre} » est déjà dans votre sac.` : `Parcours ajouté : ${r.p.titre}`);
+    location.hash = `parcours-${r.p.id}`;
+  }
+
+  /* ---------- fenêtre « ajouter un code » ---------- */
+  const dlg = $('#dlg-code'), input = $('#code-input'), err = $('#code-err');
+  function openCodeDialog(value = '', message = '') {
+    input.value = value; err.textContent = message;
+    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
+    setTimeout(() => input.focus(), 50);
+  }
+  function closeCodeDialog() { stopScan(); try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } }
+  $('#form-code').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('#code-ok'); btn.disabled = true;
+    const r = await tryCode(input.value);
+    btn.disabled = false;
+    if (r.err) { err.textContent = r.err; input.focus(); return; }
+    closeCodeDialog();
+    toast(r.already ? `« ${r.p.titre} » est déjà dans votre sac.` : `Parcours ajouté : ${r.p.titre}`);
+    location.hash = `parcours-${r.p.id}`;
+  });
+  input.addEventListener('input', () => { err.textContent = ''; });
+  $('#code-cancel').addEventListener('click', closeCodeDialog);
+  dlg.addEventListener('close', stopScan);
+
+  /* Scanner intégré : seulement si le navigateur sait lire les QR codes (Chrome sur Android) */
+  let stream = null, scanTimer = null;
+  const canScan = 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  if (canScan) {
+    BarcodeDetector.getSupportedFormats().then((f) => { if (f.includes('qr_code')) $('#scan-btn').hidden = false; }).catch(() => {});
+  }
+  function codeFromScan(text) {
+    try {
+      const u = new URL(text);
+      const c = u.searchParams.get('code') || (u.hash.startsWith('#code-') ? u.hash.slice(6) : '');
+      if (c) return c;
+    } catch (e) { /* ce n'est pas une adresse */ }
+    return text;
+  }
+  async function startScan() {
+    err.textContent = '';
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    } catch (e) {
+      err.textContent = "L'appareil photo n'est pas accessible. Autorisez-le dans les réglages, ou tapez le code à la main.";
+      return;
+    }
+    const video = $('#scan-video');
+    video.srcObject = stream;
+    $('#scan-box').hidden = false;
+    $('#scan-btn').textContent = 'Arrêter le scan';
+    try { await video.play(); } catch (e) { /* lecture refusée */ }
+    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+    scanTimer = setInterval(async () => {
+      try {
+        const found = await detector.detect(video);
+        if (found.length) {
+          const code = codeFromScan(found[0].rawValue);
+          stopScan();
+          input.value = code;
+          $('#form-code').requestSubmit();
+        }
+      } catch (e) { /* image pas encore prête */ }
+    }, 300);
+  }
+  function stopScan() {
+    clearInterval(scanTimer); scanTimer = null;
+    if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+    const box = $('#scan-box'); if (box) box.hidden = true;
+    const b = $('#scan-btn'); if (b) b.textContent = 'Scanner le QR code';
+  }
+  $('#scan-btn').addEventListener('click', () => (stream ? stopScan() : startScan()));
+
+  /* ---------- retirer un parcours ---------- */
+  const dlgRm = $('#dlg-remove');
+  let removeId = null;
+  $('#form-remove').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const p = byId(removeId);
+    state.ouverts = state.ouverts.filter((x) => x !== removeId);
+    delete state.vus[removeId];
+    saveState();
+    try { dlgRm.close(); } catch (er) { dlgRm.removeAttribute('open'); }
+    toast(`Parcours retiré : ${p ? p.titre : ''}`);
+    location.hash = 'accueil';
+  });
+  $('#remove-cancel').addEventListener('click', () => { try { dlgRm.close(); } catch (e) { dlgRm.removeAttribute('open'); } });
+
+  /* ---------- clics délégués ---------- */
+  app.addEventListener('click', (e) => {
+    const add = e.target.closest('[data-add]');
+    if (add) { openCodeDialog(); return; }
+    const rm = e.target.closest('[data-remove]');
+    if (rm) {
+      removeId = rm.dataset.remove;
+      const p = byId(removeId);
+      $('#remove-text').textContent = `« ${p.titre} » disparaîtra de ce téléphone. Pour le retrouver, il faudra de nouveau le code de votre médecin.`;
+      try { dlgRm.showModal(); } catch (er) { dlgRm.setAttribute('open', ''); }
+      return;
+    }
+    const ext = e.target.closest('[data-ext]');
+    if (ext) {
+      const m = location.hash.match(/^#(?:parcours|contenu-\d+)-(.+)$/);
+      if (m) { markSeen(m[1], +ext.dataset.ext); setTimeout(route, 400); }
+    }
+  });
+
+  /* ---------- message bref ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 3800);
+  }
+
+  /* ---------- hors connexion : on met en cache tout le catalogue (sauf vidéos) ---------- */
+  function precacheAll() {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+    const urls = new Set();
+    catalog.parcours.forEach((p) => (p.contenus || []).forEach((c) => {
+      if (c.fichier && c.type !== 'video' && c.type !== 'document') urls.add(c.fichier);
+      if (c.affiche) urls.add(c.affiche);
+      (c.ressources || []).forEach((r) => urls.add(r));
+    }));
+    navigator.serviceWorker.controller.postMessage({ type: 'precache', urls: [...urls] });
+  }
+
+  /* ---------- démarrage ---------- */
+  async function boot() {
+    const params = new URLSearchParams(location.search);
+    if (params.get('code')) {
+      pendingCode = params.get('code');
+      params.delete('code');
+      const q = params.toString();
+      try { history.replaceState(null, '', location.pathname + (q ? `?${q}` : '') + location.hash); } catch (e) { /* rien */ }
+    }
+    try {
+      const res = await fetch('catalog.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      catalog = await res.json();
+    } catch (e) { renderError(); return; }
+    route();
+    precacheAll();
+  }
+  window.addEventListener('hashchange', route);
+  if ('serviceWorker' in navigator) {
+    try {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (catalog) precacheAll(); });
+    } catch (e) { /* service worker indisponible */ }
+  }
+  boot();
+}
