@@ -200,14 +200,16 @@
     const list = all.filter((p) => (state.onglet === 'tout' || ongletsOf(p).includes(state.onglet)) && matches(p, query));
     const favs = list.filter(isFav).sort(byTitle);
     const others = list.filter((p) => !isFav(p)).sort(byTitle).map(pocketHTML);
-    if (state.onglet === 'tout' && !query) {
-      const first = state.ouverts.length === 0;
+    /* La tuile « Ajouter un parcours » n'apparaît que s'il reste des contenus protégés par un code */
+    const hasLocked = catalog.parcours.some((p) => !isOpen(p));
+    if (state.onglet === 'tout' && !query && hasLocked) {
+      const first = !all.some((p) => !p.ouvert);
       if (first) others.unshift(addTile(true)); else others.push(addTile(false));
     }
     let html = '';
     if (favs.length) html += `<h2 class="section-title"><span class="star-ico">${SVG_STAR}</span>Mes favoris</h2><div class="pockets">${favs.map(pocketHTML).join('')}</div>`;
     if (others.length) html += `<h2 class="section-title">${favs.length ? 'Autres contenus' : 'Mes contenus'}</h2><div class="pockets">${others.join('')}</div>`;
-    if (!list.length && query) html = `<div class="notice"><h2>Aucun résultat</h2><p>Aucun contenu de votre sac ne correspond à « ${esc(query)} ». Un contenu protégé par un code n'apparaît qu'après avoir saisi ce code.</p><button type="button" class="btn ghost" data-add>Ajouter un code</button></div>`;
+    if (!list.length && query) html = `<div class="notice"><h2>Aucun résultat</h2><p>Aucun contenu ne correspond à « ${esc(query)} ». Essayez un autre mot.</p>${hasLocked ? '<p>Un contenu protégé par un code n\'apparaît qu\'après avoir saisi ce code.</p><button type="button" class="btn ghost" data-add>Ajouter un code</button>' : ''}</div>`;
     if (!favs.length && all.length > 1 && !query) html += '<p class="hint">Touchez l\'étoile d\'un contenu pour l\'afficher en premier.</p>';
     $('#results').innerHTML = html;
   }

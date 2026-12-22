@@ -98,6 +98,8 @@ Après chaque modification, collez `catalog.json` dans un validateur JSON (par e
 
 ## 3. Créer un code et imprimer les cartes
 
+Facultatif. Depuis le 22 décembre 2026, tous les contenus du catalogue sont ouverts (`"ouvert": true`) : ils s'affichent sans code. Pour réserver un contenu à certains patients, retirez `"ouvert": true` de ce parcours et donnez-lui des `codes`. La tuile « Ajouter un parcours » réapparaît alors d'elle-même sur l'accueil.
+
 1. Ouvrez `atelier.html` (en local ou en ligne).
 2. Choisissez le parcours, gardez le code généré (12 caractères sans I, L, O, 0 ni 1) ou tapez le vôtre.
 3. Copiez l'empreinte dans la liste `codes` du parcours, puis publiez `catalog.json`.

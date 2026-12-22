@@ -33,6 +33,7 @@
   "parcours": [
     {
       "id": "plongee-n1",
+      "ouvert": true,
       "titre": "Physique de la plongée",
       "sousTitre": "Plongeur Niveau 1",
       "onglets": [
@@ -85,6 +86,7 @@
     },
     {
       "id": "inhalation-bebe",
+      "ouvert": true,
       "titre": "La chambre d'inhalation",
       "sousTitre": "Bébé et jeune enfant",
       "onglets": [
@@ -148,28 +150,14 @@
         "données"
       ],
       "ajoute": "2026-12-10",
-      "resume": "Ajouter un parcours, retrouver vos contenus, protéger vos données.",
+      "resume": "Utiliser l'application, retrouver vos contenus, protéger vos données.",
       "description": "Tout ce qu'il faut savoir pour utiliser LeSacA Hub.",
       "contenus": [
         {
           "type": "texte",
           "titre": "Comment ça marche",
           "duree": "1 min",
-          "texte": "LeSacA Hub rassemble les fiches, images, vidéos et modules interactifs que votre médecin vous conseille.\n\n## Ajouter un parcours\n- Votre médecin vous remet une carte avec un QR code et un code écrit à côté.\n- Visez le QR code avec l'appareil photo de votre téléphone, puis touchez le lien qui apparaît : LeSacA Hub s'ouvre et ajoute le parcours.\n- Sans QR code, touchez **Ajouter un parcours** sur l'écran d'accueil et tapez le code de la carte.\n\n## Retrouver vos contenus\nVos parcours restent dans votre sac, sur l'écran d'accueil. Une coche verte marque les contenus déjà vus.\n\n## Onglets, recherche et favoris\n- Les onglets en haut de l'écran d'accueil rangent les contenus par thème.\n- Le champ **Rechercher** retrouve un contenu par un mot : plongée, bébé, inhalation…\n- Touchez l'**étoile** d'un contenu pour l'ajouter à vos favoris : ils s'affichent en premier.\n- De nouveaux contenus arrivent au fil des mises à jour ; ils portent l'étiquette **Nouveau** pendant un mois.\n\nLes textes, images et modules restent lisibles sans connexion après une première ouverture. Les vidéos demandent une connexion.\n\n## Important\nCes contenus complètent la consultation, ils ne la remplacent pas. En cas de doute sur votre santé, appelez votre médecin. En cas d'urgence, appelez le 15 ou le 112."
-        },
-        {
-          "type": "image",
-          "titre": "À quoi ressemble votre carte",
-          "fichier": "content/bienvenue/carte-exemple.png",
-          "alt": "Carte LeSacA Hub : nom du parcours, code de 12 caractères et QR code",
-          "legende": "Carte d'exemple : son code n'ouvre aucun parcours."
-        },
-        {
-          "type": "animation",
-          "titre": "Scanner le QR code",
-          "fichier": "content/bienvenue/scanner-le-code.gif",
-          "alt": "Un téléphone vise le QR code de la carte, puis affiche « Parcours ajouté »",
-          "legende": "Ouvrez l'appareil photo, visez le QR code, puis touchez le lien qui apparaît."
+          "texte": "LeSacA Hub rassemble les fiches, images, vidéos et modules interactifs que votre médecin vous conseille.\n\n## Retrouver vos contenus\nTous les contenus sont sur l'écran d'accueil. Une coche verte marque ceux que vous avez déjà vus.\n\n## Onglets, recherche et favoris\n- Les onglets en haut de l'écran d'accueil rangent les contenus par thème.\n- Le champ **Rechercher** retrouve un contenu par un mot : plongée, bébé, inhalation…\n- Touchez l'**étoile** d'un contenu pour l'ajouter à vos favoris : ils s'affichent en premier.\n- De nouveaux contenus arrivent au fil des mises à jour ; ils portent l'étiquette **Nouveau** pendant un mois.\n\nLes textes, images et modules restent lisibles sans connexion après une première ouverture. Les vidéos demandent une connexion.\n\n## Important\nCes contenus complètent la consultation, ils ne la remplacent pas. En cas de doute sur votre santé, appelez votre médecin. En cas d'urgence, appelez le 15 ou le 112."
         },
         {
           "type": "video",

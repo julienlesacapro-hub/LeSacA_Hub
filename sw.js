@@ -6,7 +6,7 @@
      tous en même temps, pour que le serveur ne puisse pas savoir quel parcours un téléphone consulte ;
      le bouton « mettre à jour » de l'application les retélécharge tous (force) ;
    - les vidéos ne passent pas par le cache (lecture en continu). */
-const VERSION = 'lesaca-hub-v4';
+const VERSION = 'lesaca-hub-v5';
 const CORE = ['./', 'index.html', 'app.js', 'styles.css', 'catalog.json'];
 const EXTRA = [
   'manifest.webmanifest',
@@ -20,10 +20,14 @@ const EXTRA = [
   'icons/icon-48.png'
 ];
 
+/* « reload » : on ignore le cache HTTP du navigateur (10 min sur GitHub Pages),
+   sinon une nouvelle version pourrait enregistrer les anciens fichiers. */
+const fresh = (u) => new Request(u, { cache: 'reload' });
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(VERSION)
-      .then((c) => c.addAll(CORE).then(() => Promise.all(EXTRA.map((u) => c.add(u).catch(() => {})))))
+      .then((c) => c.addAll(CORE.map(fresh)).then(() => Promise.all(EXTRA.map((u) => c.add(fresh(u)).catch(() => {})))))
       .then(() => self.skipWaiting())
   );
 });
