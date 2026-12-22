@@ -1,24 +1,32 @@
 {
-  "_aide": "Catalogue LeSacA Hub. Voir LISEZMOI.md, section « Ajouter un contenu ». « onglets » liste les onglets ; chaque parcours indique les siens dans « onglets », ses mots de recherche dans « motsCles » et sa date d'ajout (AAAA-MM-JJ) dans « ajoute ». Les empreintes de codes se calculent dans atelier.html.",
+  "_aide": "Catalogue LeSacA Hub. Voir LISEZMOI.md, section « Ajouter un contenu ». « onglets » liste les onglets (titre, icone, couleur) ; chaque parcours indique les siens dans « onglets », ses mots de recherche dans « motsCles » et sa date d'ajout (AAAA-MM-JJ) dans « ajoute ». Les empreintes de codes se calculent dans atelier.html.",
   "miseAJour": "22/12/2026",
   "sel": "lesaca-hub",
   "editeur": "Dr Julien LESACA",
   "onglets": [
     {
       "id": "respiratoire",
-      "titre": "Respiratoire"
+      "titre": "Respiratoire",
+      "icone": "poumons",
+      "couleur": "#2A7FB8"
     },
     {
       "id": "pediatrie",
-      "titre": "Pédiatrie"
+      "titre": "Pédiatrie",
+      "icone": "bebe",
+      "couleur": "#C2571A"
     },
     {
       "id": "plongee",
-      "titre": "Plongée"
+      "titre": "Plongée",
+      "icone": "plongee",
+      "couleur": "#0F7C86"
     },
     {
       "id": "guide",
-      "titre": "Mode d'emploi"
+      "titre": "Mode d'emploi",
+      "icone": "guide",
+      "couleur": "#7A4520"
     }
   ],
   "confidentialite": "LeSacA Hub ne vous demande ni nom, ni adresse e-mail, ni numéro de sécurité sociale. L'application ne crée pas de compte.\n\n## Ce qui reste sur votre téléphone\n- La liste de vos parcours.\n- Les contenus que vous avez déjà ouverts (la coche verte).\n- Une copie des contenus pour les lire sans connexion.\n\n## Ce que voit le serveur\n- Votre code est vérifié sur le téléphone. Il n'est jamais envoyé au serveur.\n- Tous les téléphones téléchargent le même catalogue : le serveur ne sait pas quels parcours vous avez ouverts.\n- Comme pour tout site web, l'hébergeur enregistre des journaux techniques : adresse IP, fichiers demandés. Une vidéo se charge au moment où vous la lancez, sa demande apparaît donc dans ces journaux.\n\n## Tout effacer\nRetirez vos parcours depuis leur page, ou désinstallez l'application.",

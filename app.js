@@ -72,6 +72,19 @@
   const SVG_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="S\'ouvre dans une autre application"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
   const SVG_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
   const SVG_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>';
+  const SVG_REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg>';
+
+  /* Logos de thème : champ « icone » d'un onglet dans catalog.json */
+  const THEME_ICONS = {
+    poumons: '<path d="M12 3.5v7.5"/><path d="M12 9.5c-.8 1.2-1.8 1.8-3 1.8M12 9.5c.8 1.2 1.8 1.8 3 1.8"/><path d="M9 7C6.2 7.3 4 11.6 4 16.6c0 2 1.1 3.4 3 3.4 1.8 0 3-1.2 3-3.2V9.8"/><path d="M15 7c2.8.3 5 4.6 5 9.6 0 2-1.1 3.4-3 3.4-1.8 0-3-1.2-3-3.2V9.8"/>',
+    bebe: '<circle cx="12" cy="13" r="7.5"/><path d="M12 5.5c-.2-1.6.9-2.7 2.4-2.4"/><path d="M9.4 15.6c1.5 1.2 3.7 1.2 5.2 0"/><circle cx="9.3" cy="12" r=".9" fill="currentColor"/><circle cx="14.7" cy="12" r=".9" fill="currentColor"/>',
+    plongee: '<path d="M3.5 9.2c0-1.3 1-2.2 2.3-2.2h12.4c1.3 0 2.3.9 2.3 2.2v4.3c0 1.3-1 2.3-2.3 2.3h-3.4l-1.4-1.8a1.8 1.8 0 0 0-2.8 0l-1.4 1.8H5.8c-1.3 0-2.3-1-2.3-2.3z"/><path d="M3.5 11H2M20.5 11H22"/><circle cx="17.5" cy="19.5" r="1.3"/><circle cx="20.5" cy="17.5" r=".8"/>',
+    bulles: '<circle cx="9" cy="14" r="5.5"/><circle cx="17.5" cy="7.5" r="3"/><circle cx="18" cy="16.5" r="1.6"/><path d="M6.6 12.4a2.6 2.6 0 0 1 2.2-1.4"/>',
+    coeur: '<path d="M12 20s-7.5-4.5-7.5-10.1A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5C19.5 15.5 12 20 12 20z"/><path d="M6.5 12.5h3l1.3-2.3 2.2 4.3 1.3-2h3.2"/>',
+    medicament: '<rect x="2.8" y="8.6" width="18.4" height="6.8" rx="3.4" transform="rotate(-40 12 12)"/><path d="M9.4 8.9l5.2 6.2"/>',
+    guide: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor"/>',
+    etoile: '<path d="M12 3.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/>'
+  };
   const SVG_PLUS ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const TYPE_LABEL = { texte: 'Texte', image: 'Image', animation: 'Animation', video: 'Vidéo', module: 'Module interactif', lien: 'Lien', document: 'Document PDF' };
   const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
@@ -87,6 +100,13 @@
   const ongletsOf = (p) => (Array.isArray(p.onglets) ? p.onglets : []);
   const ongletTitre = (id) => ((catalog.onglets || []).find((o) => o.id === id) || {}).titre || id;
   const isFav = (p) => state.favoris.includes(p.id);
+  /* Thème principal = premier onglet du parcours */
+  function themeOf(p) {
+    const o = (catalog.onglets || []).find((x) => x.id === ongletsOf(p)[0]) || {};
+    const couleur = /^#[0-9a-f]{3,8}$/i.test(o.couleur || '') ? o.couleur : 'var(--marine)';
+    return { couleur, icone: THEME_ICONS[o.icone] || THEME_ICONS.etoile, titre: o.titre || '' };
+  }
+  const themeBadge = (t) => `<span class="theme" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${t.icone}</svg></span>`;
   const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const byTitle = (a, b) => a.titre.localeCompare(b.titre, 'fr', { sensitivity: 'base' });
   function matches(p, q) {
@@ -131,7 +151,9 @@
     const pct = n ? Math.round((seen / n) * 100) : 0;
     const fav = isFav(p);
     const chips = [isNew(p) ? '<span class="chip new">Nouveau</span>' : '', ...ongletsOf(p).filter((o) => ongletTitre(o) !== p.sousTitre).map((o) => `<span class="chip">${esc(ongletTitre(o))}</span>`)].join('');
-    return `<div class="pocket-wrap"><a class="pocket" href="#parcours-${esc(p.id)}">
+    const t = themeOf(p);
+    return `<div class="pocket-wrap"><a class="pocket" href="#parcours-${esc(p.id)}" style="--tc:${t.couleur}">
+      ${themeBadge(t)}
       ${chips ? `<span class="chips">${chips}</span>` : ''}
       ${p.sousTitre ? `<span class="sub">${esc(p.sousTitre)}</span>` : ''}
       <h2>${esc(p.titre)}</h2>
@@ -151,6 +173,7 @@
       <header class="band"><div class="wrap brand">
         <img src="icons/logo-512.png" alt="" width="104" height="104">
         <div><h1>LeSacA Hub</h1><p>Les fiches, vidéos et modules que votre médecin vous recommande.</p></div>
+        <button type="button" class="update" data-update aria-label="Rechercher une mise à jour" title="Mettre à jour">${SVG_REFRESH}</button>
       </div></header>
       <main class="wrap">
         <div class="search" role="search">
@@ -203,6 +226,7 @@
     app.innerHTML = `
       <header class="band"><div class="wrap">
         <a class="back" href="#accueil">${SVG_BACK}Mes parcours</a>
+        <div style="--tc:${themeOf(p).couleur}">${themeBadge(themeOf(p))}</div>
         ${p.sousTitre ? `<p class="kicker">${esc(p.sousTitre)}</p>` : ''}
         <h1 class="title">${esc(p.titre)}</h1>
         ${p.description ? `<p class="lead">${esc(p.description)}</p>` : ''}
@@ -392,6 +416,8 @@
   app.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
     if (add) { openCodeDialog(); return; }
+    const up = e.target.closest('[data-update]');
+    if (up) { updateApp(up); return; }
     const tabBtn = e.target.closest('[data-tab]');
     if (tabBtn) { state.onglet = tabBtn.dataset.tab; saveState(); renderResults(); return; }
     const fav = e.target.closest('[data-fav]');
@@ -428,7 +454,47 @@
   }
 
   /* ---------- hors connexion : on met en cache tout le catalogue (sauf vidéos) ---------- */
-  function precacheAll() {
+  /* ---------- bouton « mettre à jour » ----------
+     1. nouvelle version de l'application (sw.js modifié) : installation puis rechargement ;
+     2. sinon : nouveau catalogue, et tous les contenus du cache sont retéléchargés. */
+  let updating = false;
+  async function updateApp(btn) {
+    if (updating) return;
+    updating = true;
+    btn.classList.add('spin'); btn.disabled = true;
+    const done = () => { updating = false; btn.classList.remove('spin'); btn.disabled = false; };
+    const before = new Set(visibleAll().map((p) => p.id));
+    const beforeDate = catalog.miseAJour;
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update();
+          if (reg.installing || reg.waiting) {
+            toast('Nouvelle version de LeSacA Hub : installation…');
+            let gone = false;
+            const reload = () => { if (!gone) { gone = true; location.reload(); } };
+            navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
+            setTimeout(reload, 6000);
+            return;
+          }
+        }
+      } catch (e) { /* hors connexion ou service worker indisponible */ }
+    }
+    try {
+      const res = await fetch('catalog.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      catalog = await res.json();
+    } catch (e) { done(); toast('Pas de connexion. Réessayez quand le téléphone sera connecté.'); return; }
+    precacheAll(true);
+    const added = visibleAll().filter((p) => !before.has(p.id)).length;
+    done();
+    renderHome();
+    toast(added ? `${plural(added, 'nouveau contenu', 'nouveaux contenus')} dans votre sac.`
+      : catalog.miseAJour !== beforeDate ? `Contenus mis à jour le ${catalog.miseAJour}.` : 'LeSacA Hub est à jour.');
+  }
+
+  function precacheAll(force = false) {
     if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
     const urls = new Set();
     catalog.parcours.forEach((p) => (p.contenus || []).forEach((c) => {
@@ -436,7 +502,7 @@
       if (c.affiche) urls.add(c.affiche);
       (c.ressources || []).forEach((r) => urls.add(r));
     }));
-    navigator.serviceWorker.controller.postMessage({ type: 'precache', urls: [...urls] });
+    navigator.serviceWorker.controller.postMessage({ type: 'precache', urls: [...urls], force });
   }
 
   /* ---------- démarrage ---------- */

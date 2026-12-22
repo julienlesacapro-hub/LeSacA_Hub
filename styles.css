@@ -71,38 +71,50 @@ main{padding-block:26px 40px}
 .tab[aria-pressed=true]{background:var(--marine);border-color:var(--marine);color:#fff}
 .hint{color:var(--muted);font-size:15px;margin:16px 0 0}
 
-/* favoris et étiquettes */
+/* cartes : compactes, logo du thème principal à gauche, couture discrète */
+.pockets{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:640px){.pockets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pocket-wrap{position:relative;display:grid}
-.pocket-wrap .pocket{padding-right:78px}
-.fav{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;border:0;background:color-mix(in srgb,var(--cuir-ink) 14%,transparent);color:var(--cuir-ink);display:grid;place-items:center;cursor:pointer}
-.fav svg{width:26px;height:26px}
-.fav[aria-pressed=true]{background:var(--rouge);color:#fff}
-.fav[aria-pressed=true] svg path,.fav-toggle[aria-pressed=true] svg path{fill:currentColor}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:13px;font-weight:700;line-height:1.2;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--cuir-ink) 12%,transparent);color:var(--cuir-ink)}
+.pocket{--tc:var(--marine);position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;row-gap:2px;align-content:start;padding:14px 58px 14px 14px;border-radius:18px;background:var(--cuir-clair);color:var(--ink);text-decoration:none;border:1px solid color-mix(in srgb,var(--cuir) 40%,transparent);box-shadow:0 1px 2px rgba(43,24,10,.05),0 6px 18px -8px rgba(43,24,10,.18);transition:transform .15s,box-shadow .15s}
+.pocket::before{content:"";position:absolute;inset:5px;border:1.5px dashed color-mix(in srgb,var(--cuir) 65%,transparent);border-radius:13px;pointer-events:none}
+.pocket:hover{transform:translateY(-1px);box-shadow:0 1px 2px rgba(43,24,10,.06),0 10px 24px -10px rgba(43,24,10,.28)}
+.pocket:active{transform:translateY(1px)}
+.pocket>*{grid-column:2}
+.theme{grid-column:1;grid-row:1 / span 4;align-self:start;width:48px;height:48px;border-radius:14px;background:var(--tc);color:#fff;display:grid;place-items:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.theme svg{width:27px;height:27px}
+.pocket .sub{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.pocket h2{font-size:19px;font-weight:700;line-height:1.2}
+.pocket p{margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pocket .meta{margin-top:8px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--muted)}
+.meter{flex:1;max-width:120px;height:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--tc);border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}
+.chip{font-size:12px;font-weight:700;line-height:1.2;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
 .chip.new{background:var(--rouge);color:#fff}
+.fav{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:color-mix(in srgb,var(--muted) 80%,transparent);display:grid;place-items:center;cursor:pointer}
+.fav:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.fav svg{width:22px;height:22px}
+.fav[aria-pressed=true]{color:var(--rouge)}
+.fav[aria-pressed=true] svg path,.fav-toggle[aria-pressed=true] svg path{fill:currentColor}
 .fav-toggle{margin-top:16px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:700 16px/1 var(--font);cursor:pointer}
 .fav-toggle svg{width:22px;height:22px}
 .fav-toggle[aria-pressed=true]{background:#fff;color:var(--marine-2)}
-
-/* poches cousues */
-.pockets{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@media(min-width:720px){.pockets{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pocket{position:relative;display:flex;flex-direction:column;gap:8px;padding:24px 24px 22px;border-radius:22px;background:var(--cuir);color:var(--cuir-ink);text-decoration:none;min-height:180px;transition:transform .15s}
-.pocket::before{content:"";position:absolute;inset:9px;border:2.5px dashed var(--couture);border-radius:15px;pointer-events:none;opacity:.9}
-.pocket:hover{transform:translateY(-2px)}
-.pocket:active{transform:translateY(1px)}
-.pocket .sub{font-size:15px;color:var(--cuir-fonce);font-weight:700}
-.pocket h2{font-size:26px;font-weight:700}
-.pocket p{margin:0;font-size:16px;line-height:1.45}
-.pocket .meta{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700}
-.meter{flex:1;height:8px;border-radius:99px;background:rgba(43,24,10,.18);overflow:hidden}
-.meter i{display:block;height:100%;background:var(--cuir-ink);border-radius:99px}
-.pocket.empty{background:transparent;color:var(--ink);border:2.5px dashed var(--cuir);cursor:pointer;font:inherit;text-align:left;align-items:flex-start;justify-content:center}
+.pocket.empty{background:transparent;color:var(--ink);border:1.5px dashed var(--cuir);box-shadow:none;cursor:pointer;font:inherit;text-align:left;padding-right:14px}
 .pocket.empty::before{display:none}
-.pocket.empty .plus{width:52px;height:52px;border-radius:50%;background:var(--rouge);color:#fff;display:grid;place-items:center}
-.pocket.empty .plus svg{width:26px;height:26px}
-.pocket.empty p{color:var(--muted)}
+.pocket.empty .plus{grid-column:1;grid-row:1 / span 2;width:48px;height:48px;border-radius:50%;background:var(--rouge);color:#fff;display:grid;place-items:center}
+.pocket.empty .plus svg{width:24px;height:24px}
+.band .theme{width:44px;height:44px;margin-top:14px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.band .theme svg{width:25px;height:25px}
+
+/* bouton de mise à jour */
+.brand{position:relative}
+.brand h1{padding-right:52px}
+.update{position:absolute;top:0;right:max(5vw,16px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.update:hover{background:rgba(255,255,255,.18)}
+.update svg{width:22px;height:22px}
+.update.spin svg{animation:spin .9s linear infinite}
+.update:disabled{cursor:progress}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* liste des contenus d'un parcours */
 .panel{position:relative;background:var(--cuir-clair);border-radius:22px;padding:14px}

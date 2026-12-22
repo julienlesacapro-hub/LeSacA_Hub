@@ -57,10 +57,12 @@ Les onglets se déclarent une fois, en haut de `catalog.json` :
 
 ```json
 "onglets": [
-  { "id": "respiratoire", "titre": "Respiratoire" },
-  { "id": "pediatrie", "titre": "Pédiatrie" }
+  { "id": "respiratoire", "titre": "Respiratoire", "icone": "poumons", "couleur": "#2A7FB8" },
+  { "id": "pediatrie", "titre": "Pédiatrie", "icone": "bebe", "couleur": "#C2571A" }
 ]
 ```
+
+Le **premier** onglet d'un parcours est son thème principal : son logo (`icone`) et sa `couleur` s'affichent sur la carte. Logos disponibles : `poumons`, `bebe`, `plongee`, `bulles`, `coeur`, `medicament`, `guide`, `etoile` (par défaut). Choisissez une couleur assez foncée pour que le logo blanc reste lisible.
 
 Chaque parcours reçoit trois champs de plus :
 
@@ -155,7 +157,8 @@ Lier le site et l'application, sans quoi l'application affiche une barre d'adres
 ## 7. Mettre à jour
 
 - Nouveau contenu ou nouveau code : modifiez `catalog.json` et les fichiers de `content/`, publiez. Les téléphones récupèrent le catalogue à la prochaine ouverture. Pas besoin de nouvelle version sur Google Play.
-- Modification de `app.js`, `styles.css`, `index.html` ou `sw.js` : changez aussi `VERSION` en haut de `sw.js` (par exemple `lesaca-hub-v4`) pour que les téléphones remplacent l'ancienne version.
+- Contenu corrigé sous le même nom de fichier : un téléphone garde l'ancienne copie hors connexion jusqu'à ce que le patient touche le bouton **Mettre à jour** (flèches circulaires, en haut de l'accueil), ou jusqu'au prochain changement de `VERSION` dans `sw.js`. Pour une correction importante, donnez un nouveau nom au fichier.
+- Modification de `app.js`, `styles.css`, `index.html` ou `sw.js` : changez aussi `VERSION` en haut de `sw.js` (par exemple `lesaca-hub-v5`) pour que les téléphones remplacent l'ancienne version.
 - Nouvelle version Android : seulement si vous changez le nom, les icônes ou l'adresse du site.
 
 ## 8. Limites connues

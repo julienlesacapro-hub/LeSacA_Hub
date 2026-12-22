@@ -4,8 +4,9 @@
    - catalog.json passe d'abord par le réseau (pour recevoir les mises à jour), sinon par le cache ;
    - les contenus du catalogue sont mis en cache à la demande de l'application (message « precache »),
      tous en même temps, pour que le serveur ne puisse pas savoir quel parcours un téléphone consulte ;
+     le bouton « mettre à jour » de l'application les retélécharge tous (force) ;
    - les vidéos ne passent pas par le cache (lecture en continu). */
-const VERSION = 'lesaca-hub-v3';
+const VERSION = 'lesaca-hub-v4';
 const CORE = ['./', 'index.html', 'app.js', 'styles.css', 'catalog.json'];
 const EXTRA = [
   'manifest.webmanifest',
@@ -38,11 +39,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type !== 'precache' || !Array.isArray(data.urls)) return;
+  const force = data.force === true; // bouton « mettre à jour » : on retélécharge même ce qui est déjà en cache
   event.waitUntil(
     caches.open(VERSION).then((cache) => Promise.all(data.urls.map(async (u) => {
       try {
         const hit = await cache.match(u);
-        if (hit) return;
+        if (hit && !force) return;
         const res = await fetch(u, { cache: 'no-cache' });
         if (res.ok) await cache.put(u, res);
       } catch (e) { /* fichier absent ou hors connexion : on réessaiera plus tard */ }
