@@ -16,9 +16,13 @@
   function loadState() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (s && Array.isArray(s.ouverts) && s.vus) return s;
+      if (s && Array.isArray(s.ouverts) && s.vus) {
+        if (!Array.isArray(s.favoris)) s.favoris = [];
+        if (typeof s.onglet !== 'string') s.onglet = 'tout';
+        return s;
+      }
     } catch (e) { /* stockage indisponible */ }
-    return { ouverts: [], vus: {} };
+    return { ouverts: [], vus: {}, favoris: [], onglet: 'tout' };
   }
   const state = loadState();
   function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* rien */ } }
@@ -66,17 +70,43 @@
   const SVG_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   const SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Déjà vu"><circle cx="12" cy="12" r="9.5" stroke-width="1.8"/><path d="M7.8 12.3l2.8 2.8 5.6-5.8"/></svg>';
   const SVG_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="S\'ouvre dans une autre application"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
-  const SVG_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const SVG_STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
+  const SVG_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>';
+  const SVG_PLUS ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const TYPE_LABEL = { texte: 'Texte', image: 'Image', animation: 'Animation', video: 'Vidéo', module: 'Module interactif', lien: 'Lien', document: 'Document PDF' };
   const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 
   /* ---------- parcours visibles ---------- */
   const byId = (id) => catalog.parcours.find((p) => p.id === id);
   const isOpen = (p) => !!p && (p.ouvert || state.ouverts.includes(p.id));
-  function visibleParcours() {
-    const unlocked = state.ouverts.map(byId).filter(Boolean).reverse();
-    const free = catalog.parcours.filter((p) => p.ouvert && !state.ouverts.includes(p.id));
-    return { unlocked, free };
+  /* Tous les contenus visibles sur ce téléphone : ouverts à tous, ou débloqués par un code */
+  const visibleAll = () => catalog.parcours.filter(isOpen);
+
+  /* ---------- onglets, index, favoris ---------- */
+  let query = '';
+  const ongletsOf = (p) => (Array.isArray(p.onglets) ? p.onglets : []);
+  const ongletTitre = (id) => ((catalog.onglets || []).find((o) => o.id === id) || {}).titre || id;
+  const isFav = (p) => state.favoris.includes(p.id);
+  const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const byTitle = (a, b) => a.titre.localeCompare(b.titre, 'fr', { sensitivity: 'base' });
+  function matches(p, q) {
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const hay = fold([p.titre, p.sousTitre, p.resume, p.description, ...(p.motsCles || []),
+      ...ongletsOf(p).map(ongletTitre), ...(p.contenus || []).map((c) => c.titre)].join(' '));
+    return words.every((w) => hay.includes(w));
+  }
+  /* « Nouveau » pendant 30 jours après la date « ajoute » (AAAA-MM-JJ) */
+  const isNew = (p) => {
+    const t = Date.parse(p.ajoute || '');
+    return !Number.isNaN(t) && Date.now() - t < 30 * 864e5 && !(state.vus[p.id] || []).length;
+  };
+  function toggleFav(id) {
+    const p = byId(id);
+    if (!p) return;
+    if (isFav(p)) { state.favoris = state.favoris.filter((x) => x !== id); toast(`Retiré des favoris : ${p.titre}`); }
+    else { state.favoris.push(id); toast(`Ajouté aux favoris : ${p.titre}`); }
+    saveState();
   }
   const isExternal = (c) => c.type === 'lien' || c.type === 'document';
   const hrefOf = (c) => c.url || c.fichier || '#';
@@ -99,12 +129,15 @@
     const n = (p.contenus || []).length;
     const seen = (state.vus[p.id] || []).filter((i) => i < n).length;
     const pct = n ? Math.round((seen / n) * 100) : 0;
-    return `<a class="pocket" href="#parcours-${esc(p.id)}">
+    const fav = isFav(p);
+    const chips = [isNew(p) ? '<span class="chip new">Nouveau</span>' : '', ...ongletsOf(p).filter((o) => ongletTitre(o) !== p.sousTitre).map((o) => `<span class="chip">${esc(ongletTitre(o))}</span>`)].join('');
+    return `<div class="pocket-wrap"><a class="pocket" href="#parcours-${esc(p.id)}">
+      ${chips ? `<span class="chips">${chips}</span>` : ''}
       ${p.sousTitre ? `<span class="sub">${esc(p.sousTitre)}</span>` : ''}
       <h2>${esc(p.titre)}</h2>
       ${p.resume ? `<p>${esc(p.resume)}</p>` : ''}
       <span class="meta"><span>${plural(n, 'contenu', 'contenus')}, ${seen} vu${seen > 1 ? 's' : ''}</span><span class="meter" aria-hidden="true"><i style="width:${pct}%"></i></span></span>
-    </a>`;
+    </a><button type="button" class="fav" data-fav="${esc(p.id)}" aria-pressed="${fav}" aria-label="${fav ? 'Retirer' : 'Ajouter'} « ${esc(p.titre)} » ${fav ? 'des' : 'aux'} favoris">${SVG_STAR}</button></div>`;
   }
   const addTile = (first) => `<button type="button" class="pocket empty" data-add>
       <span class="plus">${SVG_PLUS}</span>
@@ -114,19 +147,46 @@
 
   function renderHome() {
     document.title = 'LeSacA Hub';
-    const { unlocked, free } = visibleParcours();
-    const first = unlocked.length === 0;
-    const tiles = first ? [addTile(true), ...free.map(pocketHTML)] : [...unlocked.map(pocketHTML), addTile(false), ...free.map(pocketHTML)];
     app.innerHTML = `
       <header class="band"><div class="wrap brand">
         <img src="icons/logo-512.png" alt="" width="104" height="104">
         <div><h1>LeSacA Hub</h1><p>Les fiches, vidéos et modules que votre médecin vous recommande.</p></div>
       </div></header>
       <main class="wrap">
-        <h2 class="section-title">Mes parcours</h2>
-        <div class="pockets">${tiles.join('')}</div>
+        <div class="search" role="search">
+          <label for="q" class="sr">Rechercher un contenu</label>
+          ${SVG_SEARCH}<input id="q" type="search" autocomplete="off" placeholder="Rechercher : plongée, bébé, inhalation…" value="${esc(query)}">
+        </div>
+        <nav class="tabs" id="tabs" aria-label="Onglets"></nav>
+        <div id="results"></div>
       </main>
       <footer class="wrap foot"><a href="#confidentialite">Vos données et la confidentialité</a><span>Contenus mis à jour le ${esc(catalog.miseAJour || '')}</span><span>© 2026 Dr LESACA Julien. Tous droits réservés.</span></footer>`;
+    $('#q').addEventListener('input', (e) => { query = e.target.value; renderResults(); });
+    renderResults();
+  }
+
+  /* Onglets + liste : favoris d'abord, puis les autres contenus, chacun par ordre alphabétique */
+  function renderResults() {
+    const all = visibleAll();
+    const tabs = (catalog.onglets || []).filter((o) => all.some((p) => ongletsOf(p).includes(o.id)));
+    if (state.onglet !== 'tout' && !tabs.some((o) => o.id === state.onglet)) state.onglet = 'tout';
+    const count = (id) => all.filter((p) => id === 'tout' || ongletsOf(p).includes(id)).length;
+    const tab = (id, titre) => `<button type="button" class="tab" data-tab="${esc(id)}" aria-pressed="${state.onglet === id}">${esc(titre)}<span class="n">${count(id)}</span></button>`;
+    $('#tabs').innerHTML = [tab('tout', 'Tout'), ...tabs.map((o) => tab(o.id, o.titre))].join('');
+
+    const list = all.filter((p) => (state.onglet === 'tout' || ongletsOf(p).includes(state.onglet)) && matches(p, query));
+    const favs = list.filter(isFav).sort(byTitle);
+    const others = list.filter((p) => !isFav(p)).sort(byTitle).map(pocketHTML);
+    if (state.onglet === 'tout' && !query) {
+      const first = state.ouverts.length === 0;
+      if (first) others.unshift(addTile(true)); else others.push(addTile(false));
+    }
+    let html = '';
+    if (favs.length) html += `<h2 class="section-title"><span class="star-ico">${SVG_STAR}</span>Mes favoris</h2><div class="pockets">${favs.map(pocketHTML).join('')}</div>`;
+    if (others.length) html += `<h2 class="section-title">${favs.length ? 'Autres contenus' : 'Mes contenus'}</h2><div class="pockets">${others.join('')}</div>`;
+    if (!list.length && query) html = `<div class="notice"><h2>Aucun résultat</h2><p>Aucun contenu de votre sac ne correspond à « ${esc(query)} ». Un contenu protégé par un code n'apparaît qu'après avoir saisi ce code.</p><button type="button" class="btn ghost" data-add>Ajouter un code</button></div>`;
+    if (!favs.length && all.length > 1 && !query) html += '<p class="hint">Touchez l\'étoile d\'un contenu pour l\'afficher en premier.</p>';
+    $('#results').innerHTML = html;
   }
 
   function renderParcours(p) {
@@ -146,6 +206,7 @@
         ${p.sousTitre ? `<p class="kicker">${esc(p.sousTitre)}</p>` : ''}
         <h1 class="title">${esc(p.titre)}</h1>
         ${p.description ? `<p class="lead">${esc(p.description)}</p>` : ''}
+        <button type="button" class="fav-toggle" data-fav="${esc(p.id)}" aria-pressed="${isFav(p)}">${SVG_STAR}${isFav(p) ? 'Dans mes favoris' : 'Ajouter aux favoris'}</button>
       </div></header>
       <main class="wrap">
         <div class="panel"><ol class="items">${rows}</ol></div>
@@ -318,6 +379,7 @@
     e.preventDefault();
     const p = byId(removeId);
     state.ouverts = state.ouverts.filter((x) => x !== removeId);
+    state.favoris = state.favoris.filter((x) => x !== removeId);
     delete state.vus[removeId];
     saveState();
     try { dlgRm.close(); } catch (er) { dlgRm.removeAttribute('open'); }
@@ -330,6 +392,17 @@
   app.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
     if (add) { openCodeDialog(); return; }
+    const tabBtn = e.target.closest('[data-tab]');
+    if (tabBtn) { state.onglet = tabBtn.dataset.tab; saveState(); renderResults(); return; }
+    const fav = e.target.closest('[data-fav]');
+    if (fav) {
+      const id = fav.dataset.fav;
+      toggleFav(id);
+      const m = location.hash.match(/^#parcours-(.+)$/);
+      if (m && decodeURIComponent(m[1]) === id) { renderParcours(byId(id)); $('[data-fav]').focus(); }
+      else if ($('#results')) { renderResults(); const again = $(`#results [data-fav="${CSS.escape(id)}"]`); if (again) again.focus(); }
+      return;
+    }
     const rm = e.target.closest('[data-remove]');
     if (rm) {
       removeId = rm.dataset.remove;

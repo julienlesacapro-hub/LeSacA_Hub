@@ -1,14 +1,49 @@
 {
-  "_aide": "Catalogue LeSacA Hub. Voir LISEZMOI.md, section « Ajouter un contenu ». Les empreintes de codes se calculent dans atelier.html.",
+  "_aide": "Catalogue LeSacA Hub. Voir LISEZMOI.md, section « Ajouter un contenu ». « onglets » liste les onglets ; chaque parcours indique les siens dans « onglets », ses mots de recherche dans « motsCles » et sa date d'ajout (AAAA-MM-JJ) dans « ajoute ». Les empreintes de codes se calculent dans atelier.html.",
   "miseAJour": "22/12/2026",
   "sel": "lesaca-hub",
   "editeur": "Dr Julien LESACA",
+  "onglets": [
+    {
+      "id": "respiratoire",
+      "titre": "Respiratoire"
+    },
+    {
+      "id": "pediatrie",
+      "titre": "Pédiatrie"
+    },
+    {
+      "id": "plongee",
+      "titre": "Plongée"
+    },
+    {
+      "id": "guide",
+      "titre": "Mode d'emploi"
+    }
+  ],
   "confidentialite": "LeSacA Hub ne vous demande ni nom, ni adresse e-mail, ni numéro de sécurité sociale. L'application ne crée pas de compte.\n\n## Ce qui reste sur votre téléphone\n- La liste de vos parcours.\n- Les contenus que vous avez déjà ouverts (la coche verte).\n- Une copie des contenus pour les lire sans connexion.\n\n## Ce que voit le serveur\n- Votre code est vérifié sur le téléphone. Il n'est jamais envoyé au serveur.\n- Tous les téléphones téléchargent le même catalogue : le serveur ne sait pas quels parcours vous avez ouverts.\n- Comme pour tout site web, l'hébergeur enregistre des journaux techniques : adresse IP, fichiers demandés. Une vidéo se charge au moment où vous la lancez, sa demande apparaît donc dans ces journaux.\n\n## Tout effacer\nRetirez vos parcours depuis leur page, ou désinstallez l'application.",
   "parcours": [
     {
       "id": "plongee-n1",
       "titre": "Physique de la plongée",
       "sousTitre": "Plongeur Niveau 1",
+      "onglets": [
+        "plongee"
+      ],
+      "motsCles": [
+        "pression",
+        "Boyle",
+        "Mariotte",
+        "volume",
+        "flottabilité",
+        "Archimède",
+        "gaz dissous",
+        "Henry",
+        "Niveau 1",
+        "PE20",
+        "Hippocampy"
+      ],
+      "ajoute": "2026-12-10",
       "resume": "Pression, volumes, flottabilité et gaz dissous, expliqués par Hippocampy.",
       "description": "Un module animé pour comprendre ce qui se passe sous l'eau, sans calcul compliqué.",
       "codes": [
@@ -44,6 +79,24 @@
       "id": "inhalation-bebe",
       "titre": "La chambre d'inhalation",
       "sousTitre": "Bébé et jeune enfant",
+      "onglets": [
+        "respiratoire",
+        "pediatrie"
+      ],
+      "motsCles": [
+        "asthme",
+        "bronchiolite",
+        "aérosol-doseur",
+        "spray",
+        "masque",
+        "nourrisson",
+        "enfant",
+        "corticoïde",
+        "Ventoline",
+        "Babyhaler",
+        "AeroChamber"
+      ],
+      "ajoute": "2026-12-22",
       "resume": "Donner un traitement inhalé à un bébé, étape par étape, avec la chambre et son masque.",
       "description": "Une animation en 8 étapes, de la préparation de l'aérosol-doseur au nettoyage de la chambre.",
       "codes": [
@@ -76,6 +129,17 @@
       "ouvert": true,
       "titre": "Bienvenue",
       "sousTitre": "Mode d'emploi",
+      "onglets": [
+        "guide"
+      ],
+      "motsCles": [
+        "aide",
+        "code",
+        "QR code",
+        "confidentialité",
+        "données"
+      ],
+      "ajoute": "2026-12-10",
       "resume": "Ajouter un parcours, retrouver vos contenus, protéger vos données.",
       "description": "Tout ce qu'il faut savoir pour utiliser LeSacA Hub.",
       "contenus": [
@@ -83,7 +147,7 @@
           "type": "texte",
           "titre": "Comment ça marche",
           "duree": "1 min",
-          "texte": "LeSacA Hub rassemble les fiches, images, vidéos et modules interactifs que votre médecin vous conseille.\n\n## Ajouter un parcours\n- Votre médecin vous remet une carte avec un QR code et un code écrit à côté.\n- Visez le QR code avec l'appareil photo de votre téléphone, puis touchez le lien qui apparaît : LeSacA Hub s'ouvre et ajoute le parcours.\n- Sans QR code, touchez **Ajouter un parcours** sur l'écran d'accueil et tapez le code de la carte.\n\n## Retrouver vos contenus\nVos parcours restent dans votre sac, sur l'écran d'accueil. Une coche verte marque les contenus déjà vus.\n\nLes textes, images et modules restent lisibles sans connexion après une première ouverture. Les vidéos demandent une connexion.\n\n## Important\nCes contenus complètent la consultation, ils ne la remplacent pas. En cas de doute sur votre santé, appelez votre médecin. En cas d'urgence, appelez le 15 ou le 112."
+          "texte": "LeSacA Hub rassemble les fiches, images, vidéos et modules interactifs que votre médecin vous conseille.\n\n## Ajouter un parcours\n- Votre médecin vous remet une carte avec un QR code et un code écrit à côté.\n- Visez le QR code avec l'appareil photo de votre téléphone, puis touchez le lien qui apparaît : LeSacA Hub s'ouvre et ajoute le parcours.\n- Sans QR code, touchez **Ajouter un parcours** sur l'écran d'accueil et tapez le code de la carte.\n\n## Retrouver vos contenus\nVos parcours restent dans votre sac, sur l'écran d'accueil. Une coche verte marque les contenus déjà vus.\n\n## Onglets, recherche et favoris\n- Les onglets en haut de l'écran d'accueil rangent les contenus par thème.\n- Le champ **Rechercher** retrouve un contenu par un mot : plongée, bébé, inhalation…\n- Touchez l'**étoile** d'un contenu pour l'ajouter à vos favoris : ils s'affichent en premier.\n- De nouveaux contenus arrivent au fil des mises à jour ; ils portent l'étiquette **Nouveau** pendant un mois.\n\nLes textes, images et modules restent lisibles sans connexion après une première ouverture. Les vidéos demandent une connexion.\n\n## Important\nCes contenus complètent la consultation, ils ne la remplacent pas. En cas de doute sur votre santé, appelez votre médecin. En cas d'urgence, appelez le 15 ou le 112."
         },
         {
           "type": "image",

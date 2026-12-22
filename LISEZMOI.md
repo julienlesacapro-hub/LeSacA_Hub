@@ -51,6 +51,29 @@ Ouvrez `catalog.json` dans un éditeur de texte (VS Code, Notepad++…). Un parc
 
 `id` : lettres minuscules, chiffres et tirets, sans espace ; il ne change plus une fois des cartes distribuées.
 
+### Onglets, recherche et favoris
+
+Les onglets se déclarent une fois, en haut de `catalog.json` :
+
+```json
+"onglets": [
+  { "id": "respiratoire", "titre": "Respiratoire" },
+  { "id": "pediatrie", "titre": "Pédiatrie" }
+]
+```
+
+Chaque parcours reçoit trois champs de plus :
+
+| champ | rôle | exemple |
+|---|---|---|
+| `onglets` | les onglets où il apparaît (un ou plusieurs) | `["respiratoire", "pediatrie"]` |
+| `motsCles` | des mots que le patient pourrait taper dans la recherche, en plus du titre et du résumé | `["asthme", "masque", "nourrisson"]` |
+| `ajoute` | sa date d'ajout, au format AAAA-MM-JJ : il porte l'étiquette « Nouveau » pendant 30 jours, tant que le patient ne l'a pas ouvert | `"2026-12-22"` |
+
+Un onglet n'apparaît que s'il contient au moins un parcours visible sur ce téléphone (ouvert à tous ou débloqué par un code). La recherche ignore les accents et les majuscules. Les favoris (l'étoile) restent sur le téléphone du patient et s'affichent en premier ; les contenus sont ensuite classés par ordre alphabétique.
+
+Pour un contenu visible par tous, sans code : `"ouvert": true` à la place de `codes`.
+
 Les sept types de contenu :
 
 | type | champs | exemple de fichier |
@@ -132,7 +155,7 @@ Lier le site et l'application, sans quoi l'application affiche une barre d'adres
 ## 7. Mettre à jour
 
 - Nouveau contenu ou nouveau code : modifiez `catalog.json` et les fichiers de `content/`, publiez. Les téléphones récupèrent le catalogue à la prochaine ouverture. Pas besoin de nouvelle version sur Google Play.
-- Modification de `app.js`, `styles.css`, `index.html` ou `sw.js` : changez aussi `VERSION` en haut de `sw.js` (par exemple `lesaca-hub-v2`) pour que les téléphones remplacent l'ancienne version.
+- Modification de `app.js`, `styles.css`, `index.html` ou `sw.js` : changez aussi `VERSION` en haut de `sw.js` (par exemple `lesaca-hub-v4`) pour que les téléphones remplacent l'ancienne version.
 - Nouvelle version Android : seulement si vous changez le nom, les icônes ou l'adresse du site.
 
 ## 8. Limites connues

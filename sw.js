@@ -5,7 +5,7 @@
    - les contenus du catalogue sont mis en cache à la demande de l'application (message « precache »),
      tous en même temps, pour que le serveur ne puisse pas savoir quel parcours un téléphone consulte ;
    - les vidéos ne passent pas par le cache (lecture en continu). */
-const VERSION = 'lesaca-hub-v2';
+const VERSION = 'lesaca-hub-v3';
 const CORE = ['./', 'index.html', 'app.js', 'styles.css', 'catalog.json'];
 const EXTRA = [
   'manifest.webmanifest',
