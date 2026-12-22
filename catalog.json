@@ -135,6 +135,62 @@
       ]
     },
     {
+      "id": "asthme-ventoline",
+      "ouvert": true,
+      "titre": "Bien prendre sa Ventoline",
+      "sousTitre": "Asthme, aérosol doseur",
+      "onglets": [
+        "respiratoire"
+      ],
+      "motsCles": [
+        "adulte",
+        "asthme",
+        "salbutamol",
+        "spray",
+        "aérosol-doseur",
+        "inhalateur",
+        "bronchodilatateur",
+        "crise",
+        "bouffée",
+        "technique d'inhalation"
+      ],
+      "ajoute": "2026-12-22",
+      "resume": "Les 8 gestes du spray en animation, le schéma de l'aérosol et les erreurs à éviter.",
+      "description": "Pour que le médicament descende jusqu'aux bronches, et ne reste pas dans la gorge.",
+      "codes": [
+        "fd6cc73c10bddc218a21a361e8e40153e1e4f451412c11da9f380db87fa86670"
+      ],
+      "contenus": [
+        {
+          "type": "module",
+          "titre": "Les 8 gestes en animation",
+          "fichier": "content/asthme-ventoline/ventoline-aerosol-doseur.html",
+          "duree": "2 min",
+          "ressources": [
+            "icons/icon-48.png",
+            "fonts/atkinson.css",
+            "fonts/atkinson-hyperlegible-latin-400-normal.woff2",
+            "fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2",
+            "fonts/atkinson-hyperlegible-latin-700-normal.woff2",
+            "fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2"
+          ]
+        },
+        {
+          "type": "texte",
+          "titre": "L'essentiel à relire",
+          "duree": "1 min",
+          "texte": "## Aérosol neuf, ou pas utilisé depuis plus de 5 jours\nRetirez le capuchon, agitez, puis appuyez 2 fois en envoyant le spray dans l'air.\n\n## Les 8 gestes\n- **Retirez le capuchon** et vérifiez que rien n'est coincé dans l'embout.\n- **Agitez bien** l'aérosol.\n- **Videz vos poumons** : soufflez à fond, loin de l'embout.\n- **Serrez l'embout entre vos lèvres**, cartouche vers le haut.\n- **Commencez à inspirer, puis appuyez** une fois sur la cartouche.\n- **Continuez d'inspirer lentement et à fond**, 4 à 5 secondes (2 à 3 pour un enfant).\n- **Retirez l'embout et retenez votre respiration** au moins 10 secondes.\n- **Respirez normalement.** Pour une 2e bouffée, recommencez à partir de l'agitation. Remettez le capuchon.\n\n## Entretien\n- Après chaque prise : nettoyez l'embout buccal.\n- Au moins une fois par semaine : rincez l'applicateur en plastique à l'eau tiède, sans la cartouche. Ne plongez jamais la cartouche dans l'eau. Séchez avant de remonter.\n\n## Quand appeler un médecin\n- La gêne ne passe pas rapidement après la prise : consultez immédiatement un médecin. En cas de grande difficulté à respirer, appelez le 15 ou le 112.\n- Le soulagement dure moins de 3 heures : demandez sans tarder l'avis de votre médecin.\n\nSource : notice de Ventoline (Base de données publique des médicaments, mise à jour du 14/10/2026)."
+        },
+        {
+          "type": "lien",
+          "titre": "Notice officielle de Ventoline",
+          "url": "https://base-donnees-publique.medicaments.gouv.fr/medicament/64720167/extrait",
+          "description": "La notice complète, sur la Base de données publique des médicaments du ministère de la Santé.",
+          "bouton": "Lire la notice"
+        }
+      ]
+    },
+    {
       "id": "bienvenue",
       "ouvert": true,
       "titre": "Bienvenue",

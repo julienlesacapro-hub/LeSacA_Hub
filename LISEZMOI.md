@@ -22,6 +22,8 @@ fonts/, vendor/                   polices et bibliothèque QR, servies en local
 
 Codes de démonstration : le parcours « Physique de la plongée » s'ouvre avec `HIPPO-7K4Q`. Le parcours « Bienvenue » s'affiche sans code.
 
+Le module Ventoline (`content/asthme-ventoline/`) suit la notice officielle (BDPM, mise à jour du 14/10/2026) et le consensus ERS/ISAM 2011 pour la durée d'inspiration. Ses sources figurent en bas du module. Relisez-le avant de le distribuer, et revérifiez la notice à chaque mise à jour.
+
 ## 1. Essayer sur votre ordinateur
 
 L'application lit `catalog.json` : elle doit passer par un petit serveur web, pas par un double clic.

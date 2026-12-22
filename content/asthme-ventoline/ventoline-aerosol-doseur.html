@@ -1,0 +1,750 @@
+<!doctype html>
+<!-- LeSacA Hub · © 2026 Dr LESACA Julien. Tous droits réservés. Voir LICENSE. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bien prendre sa Ventoline</title>
+<meta name="description" content="Les 8 gestes pour bien prendre sa Ventoline en aérosol doseur (spray), en animation, avec le schéma de l'aérosol et les erreurs fréquentes.">
+<link rel="icon" href="../../icons/icon-48.png" sizes="48x48" type="image/png">
+<link rel="stylesheet" href="../../fonts/atkinson.css">
+<style>
+/* VOICE everyday : éducation thérapeutique, calme et précise
+   IDEA la fiche « bon usage » du pharmacien, animée : une planche d'anatomie, tête de profil et thorax de face
+   PICTURE la coupe (bouche, gorge, trachée, bronches, poumon) où l'on voit le nuage de médicament descendre, ou rester dans la gorge
+   COLOUR blanc, encre bleu nuit, bleu de l'aérosol, corail des voies respiratoires, cyan du nuage, ambre des minuteurs et des erreurs
+   TYPE Atkinson Hyperlegible (dessinée pour les lecteurs malvoyants), la même que LeSacA Hub
+   LAYOUT téléphone : titre, scène, étape en cours et boutons ; grand écran : scène à gauche, étapes à droite */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#0B1C31);
+--ink:light-dark(#13263D,#EEF3F8);
+--muted:light-dark(#4D6077,#AEBFD0);
+--panel:light-dark(#EDF4FA,#11253D);
+--line:light-dark(#D3DFEB,#284563);
+--blue:light-dark(#2F6FD6,#4D8EF0);
+--blue-d:light-dark(#1E4FA6,#2F6FD6);
+--blue-soft:light-dark(#E4EEFC,#18355C);
+--metal:light-dark(#BCC6D1,#8C98A6);
+--metal-d:light-dark(#8994A2,#67727F);
+--skin:light-dark(#DDE6EF,#1D3350);
+--skin-line:light-dark(#9AAEC3,#4F6987);
+--lung:light-dark(#F9D2CA,#5A2F35);
+--lung-line:light-dark(#E38B7C,#B9675C);
+--bronch:light-dark(#D9604F,#F29A8B);
+--lumen:light-dark(#F4B9AE,#7A4146);
+--lumen-line:light-dark(#D6786A,#B9675C);
+--flow:light-dark(#FFFFFF,#CFE8FF);
+--mist:light-dark(#0C9FB8,#4FD8EA);
+--amber:light-dark(#D98200,#FFB23F);
+--red:light-dark(#C8221F,#FF7B6E);
+--ok:light-dark(#1E7A4C,#74D6A4);
+--font:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font);overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.12;letter-spacing:-.012em}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1080px;margin-inline:auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{padding-block:18px 12px}
+.top h1{font-size:clamp(28px,6.6vw,42px)}
+.top p{margin-top:6px;color:var(--muted)}
+
+.player{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.player{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}}
+.stage{background:var(--panel);border-radius:24px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto;max-height:72svh}
+.card{display:grid;gap:14px;align-content:start}
+.now{display:grid;gap:6px;min-height:150px}
+.count{font-weight:700;color:var(--blue)}
+.now h2{font-size:clamp(24px,5.6vw,30px)}
+.now p{font-size:18px}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px}
+.btn{min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;cursor:pointer;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:hover{border-color:var(--blue)}
+.btn.primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.round{width:56px;padding:0;border-radius:50%}
+.btn svg{width:22px;height:22px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.steps button{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:16px;cursor:pointer;padding:0;display:grid;place-items:center}
+.steps .t{display:none}
+.steps .seen{border-color:var(--blue)}
+.steps [aria-current=step]{background:var(--blue);border-color:var(--blue);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--muted);font-size:16px}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.opts input{width:22px;height:22px;accent-color:var(--blue)}
+@media(min-width:880px){
+ .card{grid-template-areas:"now" "controls" "opts" "steps"}
+ .now{grid-area:now}.controls{grid-area:controls}.opts{grid-area:opts}.steps{grid-area:steps}
+ .steps{grid-template-columns:minmax(0,1fr);gap:2px;border-top:1px solid var(--line);padding-top:10px}
+ .steps button{aspect-ratio:auto;border:0;border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:flex-start;text-align:left;padding:6px 8px;background:transparent;font-size:16px}
+ .steps .n{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line)}
+ .steps .t{display:inline;font-weight:400}
+ .steps .seen .n{border-color:var(--blue)}
+ .steps [aria-current=step]{background:var(--blue-soft);color:var(--ink)}
+ .steps [aria-current=step] .n{background:var(--blue);border-color:var(--blue);color:#fff}
+ .steps [aria-current=step] .t{font-weight:700}
+}
+
+.sec{padding-block:34px 6px}
+.sec>h2{font-size:clamp(24px,5vw,32px);margin-bottom:12px}
+.lead{color:var(--muted);max-width:62ch;margin-bottom:16px}
+.duo{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:760px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fig svg{display:block;width:100%;height:auto}
+.panel{background:var(--panel);border-radius:22px;padding:16px}
+.list{margin:0;padding-left:22px;display:grid;gap:8px}
+.callout{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:center;background:var(--blue-soft);border-radius:22px;padding:18px}
+@media(min-width:760px){.callout{grid-template-columns:minmax(0,220px) minmax(0,1fr)}}
+.callout h2{font-size:22px;margin-bottom:6px}
+.errs{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.errs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.err{border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.err .fig{background:var(--panel)}
+.err .txt{padding:14px 16px 18px;display:grid;gap:6px}
+.err h3{font-size:20px}
+.err .fix{font-weight:700;color:var(--ok)}
+.stat{font-size:19px;max-width:60ch;margin-bottom:16px}
+.alert{border:3px solid var(--red);border-radius:22px;padding:18px 20px;display:grid;gap:10px}
+.alert h2{font-size:24px}
+.alert strong{color:var(--red)}
+.note{color:var(--muted);font-size:16px}
+.foot{padding-block:30px calc(30px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:15px;display:grid;gap:8px}
+.foot h2{font-size:17px;color:var(--ink)}
+.foot ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.foot a{overflow-wrap:anywhere}
+
+/* dessin : couleurs physiques (peau, tissus, plastique), identiques en clair et en sombre */
+.skin{fill:url(#skinG);stroke:#B47D5E;stroke-width:1.4;stroke-linejoin:round}
+.crease{fill:none;stroke:#B47D5E;stroke-width:1.2;stroke-linecap:round;opacity:.6}
+.strand{fill:none;stroke:#6A4C3C;stroke-width:1.3;stroke-linecap:round;opacity:.7}
+.hair{fill:#3E2A20;stroke:#2B1C15;stroke-width:1}
+.brow{fill:none;stroke:#3E2A20;stroke-width:2.6;stroke-linecap:round}
+.sclera{fill:#FFFFFF;stroke:#8A5A44;stroke-width:1}
+.iris{fill:#3B2A22}
+.lip{fill:#C47062;stroke:#A45548;stroke-width:.8}
+.heart{fill:url(#heartG)}
+.lung{fill:url(#lungG);stroke:#C96F61;stroke-width:1.6}
+.alv{fill:url(#alv);stroke:none}
+.fis{fill:none;stroke:#D58273;stroke-width:1.2;opacity:.7}
+.dia{fill:none;stroke:#BF6556;stroke-width:3.2;stroke-linecap:round;opacity:.6}
+.br-o line{stroke:#C65A4C;stroke-linecap:round}
+.br-i line{stroke:#F6C0B4;stroke-linecap:round}
+.lum-o{fill:none;stroke:#E08F82;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.lum-i{fill:none;stroke:#FCE9E3;stroke-width:10.6;stroke-linecap:round;stroke-linejoin:round}
+.nas-o{fill:none;stroke:#E08F82;stroke-width:9;stroke-linecap:round}
+.nas-i{fill:none;stroke:#FCE9E3;stroke-width:5.4;stroke-linecap:round}
+.rings line{stroke:#FFF4EF;stroke-width:2.2;stroke-linecap:round}
+.tongue{fill:#D7776A;stroke:#B75D51;stroke-width:1}
+.palate{fill:none;stroke:#F3ECE2;stroke-width:3;stroke-linecap:round}
+.softp{fill:none;stroke:#E3998C;stroke-width:3.4;stroke-linecap:round}
+.tooth{fill:#FFFFFF;stroke:#D9CFC4;stroke-width:.8}
+.flow{fill:none;stroke:#5E9FDB;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:2.5 9}
+.blue{fill:url(#blueG);stroke:#183F87;stroke-width:1.2}
+.blue-h{fill:url(#blueGv);stroke:#183F87;stroke-width:1.2}
+.blue-d{fill:url(#capG);stroke:#122F66;stroke-width:1}
+.hole{fill:#0B1D3D}
+.metal{fill:url(#metalG);stroke:#6C7784;stroke-width:1.2}
+.metal-d{fill:#7D8895}
+.nail{fill:#F7DED0;stroke:#C99A80;stroke-width:.8}
+.pt{fill:var(--mist)}
+.pt.warn{fill:var(--amber)}
+.cloud{fill:var(--mist)}
+.glow{fill:var(--amber)}
+.chev{fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lbl{font:700 15px var(--font);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.lbl-r{font:400 15px var(--font);fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.lead-l{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3;fill:none;opacity:.55}
+.ring-b{fill:none;stroke:var(--line);stroke-width:6}
+.ring-v{fill:none;stroke:var(--amber);stroke-width:6;stroke-linecap:round}
+.ring-n{font:700 22px var(--font);fill:var(--ink)}
+.okc{fill:none;stroke:var(--ok);stroke-width:3}
+.okm{fill:none;stroke:var(--ok);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.no{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.water{fill:none;stroke:var(--mist);stroke-width:3;stroke-linecap:round;stroke-dasharray:5 7}
+.drop{fill:var(--mist)}
+.dot{fill:var(--blue-d)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <h1>Bien prendre sa Ventoline</h1>
+  <p>Aérosol doseur (spray) utilisé sans chambre d'inhalation, en 8 gestes.</p>
+</header>
+
+<main>
+<section class="player wrap" aria-label="Les 8 gestes en animation">
+  <div class="stage"><svg id="scene" viewBox="0 0 400 400" role="img" aria-label="Coupe : bouche, gorge, trachée, bronches et poumons, avec l'aérosol"></svg></div>
+  <div class="card">
+    <div class="now" aria-live="polite">
+      <p class="count" id="st-count">Étape 1 sur 8</p>
+      <h2 id="st-title">Retirez le capuchon</h2>
+      <p id="st-text">Vérifiez que rien n'est coincé dans l'embout buccal.</p>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn" id="prev">Précédent</button>
+      <button type="button" class="btn round" id="play" aria-label="Mettre en pause"></button>
+      <button type="button" class="btn primary" id="next">Suivant</button>
+    </div>
+    <div class="opts"><label><input type="checkbox" id="labels" checked> Noms des organes</label></div>
+    <ol class="steps" id="steps" aria-label="Choisir une étape"></ol>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="h-neuf">
+  <div class="callout">
+    <div class="fig"><svg viewBox="0 0 220 120" role="img" aria-label="L'aérosol envoie deux bouffées dans l'air">
+      <rect class="blue-h" x="70" y="62" width="62" height="24" rx="6"/>
+      <rect class="metal" x="134" y="12" width="26" height="46" rx="6"/>
+      <rect class="blue" x="128" y="46" width="38" height="58" rx="8"/>
+      <ellipse class="hole" cx="72" cy="74" rx="2.8" ry="9"/>
+      <g class="cloud"><circle cx="52" cy="72" r="10" opacity=".35"/><circle cx="38" cy="66" r="13" opacity=".25"/><circle cx="22" cy="78" r="11" opacity=".18"/></g>
+      <text class="lbl" x="18" y="112" style="stroke:var(--blue-soft)">× 2 dans l'air</text>
+    </svg></div>
+    <div>
+      <h2 id="h-neuf">Aérosol neuf, ou pas utilisé depuis plus de 5 jours ?</h2>
+      <p>Avant de le prendre : retirez le capuchon, agitez, puis appuyez 2 fois en envoyant le spray dans l'air. Ensuite seulement, suivez les 8 gestes.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="h-schema">
+  <h2 id="h-schema">Le schéma de l'aérosol</h2>
+  <div class="duo">
+    <div class="fig panel"><svg viewBox="0 0 400 262" role="img" aria-label="Aérosol démonté : cartouche métallique, applicateur en plastique, embout buccal et capuchon">
+      <rect class="metal" x="170" y="14" width="34" height="72" rx="8"/>
+      <rect class="metal-d" x="170" y="14" width="34" height="9" rx="4"/>
+      <rect class="metal-d" x="184" y="86" width="6" height="13" rx="2"/>
+      <path class="lead-l" d="M187 103 L187 118" marker-end="url(#ah)"/>
+      <rect class="blue-h" x="92" y="184" width="88" height="34" rx="8"/>
+      <rect class="blue" x="164" y="124" width="46" height="96" rx="10"/>
+      <ellipse class="hole" cx="95" cy="201" rx="4" ry="13"/>
+      <rect class="blue-d" x="28" y="180" width="36" height="42" rx="10"/>
+      <path class="lead-l" d="M68 201 L86 201"/>
+      <path class="lead-l" d="M210 34 L224 34"/>
+      <text class="lbl" x="228" y="39" style="stroke:var(--panel)">Cartouche métallique</text>
+      <text class="lbl-r" x="228" y="59">contient le médicament</text>
+      <path class="lead-l" d="M214 160 L224 160"/>
+      <text class="lbl" x="228" y="157">Applicateur</text>
+      <text class="lbl" x="228" y="176">en plastique</text>
+      <path class="lead-l" d="M128 222 L128 232"/>
+      <text class="lbl" x="96" y="250">Embout buccal</text>
+      <path class="lead-l" d="M46 226 L46 232"/>
+      <text class="lbl" x="10" y="250">Capuchon</text>
+    </svg></div>
+    <div>
+      <p>La cartouche métallique contient le médicament. Elle se glisse dans l'applicateur en plastique, la base vers le haut.</p>
+      <p style="margin-top:10px">Quand vous appuyez sur la cartouche, elle libère une dose qui sort par l'embout buccal, sous forme de nuage très fin : c'est ce nuage qui doit descendre jusqu'aux bronches.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="h-err">
+  <h2 id="h-err">Les erreurs fréquentes</h2>
+  <p class="stat">Avec ce type d'aérosol, entre la moitié et les trois quarts des patients font au moins une erreur.</p>
+  <div class="errs">
+    <article class="err">
+      <div class="fig"><svg id="err-a" viewBox="20 0 370 400" role="img" aria-label="Inspiration trop rapide : le nuage reste au fond de la gorge"></svg></div>
+      <div class="txt"><h3>Inspirer trop vite</h3><p>Le nuage s'écrase au fond de la gorge au lieu de descendre dans les bronches.</p><p class="fix">Inspirez lentement, 4 à 5 secondes.</p></div>
+    </article>
+    <article class="err">
+      <div class="fig"><svg id="err-b" viewBox="20 0 370 400" role="img" aria-label="Appui sans inspirer : le nuage reste dans la bouche puis ressort"></svg></div>
+      <div class="txt"><h3>Appuyer sans inspirer</h3><p>Le nuage reste dans la bouche, puis ressort quand vous soufflez.</p><p class="fix">Commencez à inspirer, puis appuyez.</p></div>
+    </article>
+    <article class="err">
+      <div class="fig"><svg viewBox="20 -10 370 400" role="img" aria-label="Deux cartouches : médicament mélangé après agitation, médicament mal réparti sans agitation">
+        <g id="mix"></g>
+      </svg></div>
+      <div class="txt"><h3>Oublier d'agiter</h3><p>Sans agitation, le médicament reste mal mélangé dans la cartouche.</p><p class="fix">Agitez avant chaque bouffée.</p></div>
+    </article>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="h-net">
+  <h2 id="h-net">Entretien</h2>
+  <div class="duo">
+    <div class="fig panel"><svg viewBox="0 0 400 210" role="img" aria-label="L'applicateur se rince sous l'eau tiède ; la cartouche ne va jamais dans l'eau">
+      <rect class="metal" x="30" y="18" width="88" height="16" rx="6"/>
+      <rect class="metal" x="96" y="18" width="20" height="40" rx="5"/>
+      <path class="water" d="M100 66 L100 112 M106 66 L106 112 M112 66 L112 112"/>
+      <rect class="blue" x="96" y="114" width="40" height="76" rx="9"/>
+      <rect class="blue-h" x="44" y="160" width="62" height="30" rx="8"/>
+      <ellipse class="hole" cx="47" cy="175" rx="3" ry="11"/>
+      <text class="lbl" x="132" y="80">Eau tiède</text>
+      <rect class="metal" x="268" y="40" width="40" height="88" rx="9"/>
+      <rect class="metal-d" x="268" y="40" width="40" height="10" rx="5"/>
+      <path class="drop" d="M340 92 C340 92 326 112 326 122 C326 131 333 137 340 137 C347 137 354 131 354 122 C354 112 340 92 340 92 Z"/>
+      <path class="no" d="M318 92 L362 140 M362 92 L318 140"/>
+      <text class="lbl" x="238" y="168">Jamais dans l'eau</text>
+    </svg></div>
+    <ul class="list">
+      <li><strong>Après chaque prise :</strong> nettoyez l'embout buccal et remettez le capuchon.</li>
+      <li><strong>Au moins une fois par semaine :</strong> sortez la cartouche, retirez le capuchon et rincez l'applicateur en plastique à l'eau tiède.</li>
+      <li>Ne plongez jamais la cartouche métallique dans l'eau.</li>
+      <li>Séchez l'applicateur à l'intérieur et à l'extérieur, puis remettez la cartouche et le capuchon.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec wrap" aria-labelledby="h-alert">
+  <div class="alert">
+    <h2 id="h-alert">Quand appeler un médecin</h2>
+    <p><strong>La gêne ne passe pas rapidement après la prise :</strong> consultez immédiatement un médecin. En cas de grande difficulté à respirer, appelez le 15 ou le 112.</p>
+    <p><strong>Le soulagement dure moins de 3 heures :</strong> demandez sans tarder l'avis de votre médecin.</p>
+    <p class="note">Prenez le nombre de bouffées prescrit. Votre médecin peut vous conseiller une chambre d'inhalation, en particulier si appuyer et inspirer en même temps vous est difficile ; avec la chambre, inhalez tout de suite après chaque bouffée. Faites vérifier votre geste à chaque consultation.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot wrap">
+  <p>Ce module complète les explications de votre médecin ou de votre pharmacien. Il ne remplace pas la notice, ni votre ordonnance.</p>
+  <h2>Sources</h2>
+  <ol>
+    <li>Notice de Ventoline 100 microgrammes/dose, suspension pour inhalation en flacon pressurisé, Base de données publique des médicaments, mise à jour du 14/10/2026 : <a href="https://base-donnees-publique.medicaments.gouv.fr/medicament/64720167/extrait" target="_blank" rel="noopener">base-donnees-publique.medicaments.gouv.fr</a></li>
+    <li>Laube BL et al. What the pulmonary specialist should know about the new inhalation therapies. Consensus ERS/ISAM. Eur Respir J 2011;37:1308-31 (durée d'inspiration, dépôt dans la gorge, fréquence des erreurs). Traduction française SPLF : <a href="https://cdn2.splf.fr/wp-content/uploads/2014/06/TraductionISAM-ERS2011_1_1.pdf" target="_blank" rel="noopener">splf.fr</a></li>
+  </ol>
+  <p>Dessins schématiques : les proportions ne sont pas à l'échelle.</p>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" style="stroke:var(--muted)" stroke-width="1.6"/></marker>
+<linearGradient id="skinG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4D4BB"/><stop offset="1" stop-color="#E3B190"/></linearGradient>
+<radialGradient id="lungG" cx=".45" cy=".38" r=".75"><stop offset="0" stop-color="#FDE5DE"/><stop offset=".55" stop-color="#F6C4B9"/><stop offset="1" stop-color="#E7A093"/></radialGradient>
+<radialGradient id="heartG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#D9766A"/><stop offset="1" stop-color="#A9473E"/></radialGradient>
+<pattern id="alv" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#D88A7C" opacity=".45"/><circle cx="6" cy="6" r="1" fill="#D88A7C" opacity=".3"/></pattern>
+<linearGradient id="blueG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6A9EF0"/><stop offset=".4" stop-color="#3474DA"/><stop offset="1" stop-color="#1D50AE"/></linearGradient>
+<linearGradient id="blueGv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A9EF0"/><stop offset=".45" stop-color="#3474DA"/><stop offset="1" stop-color="#1D50AE"/></linearGradient>
+<linearGradient id="capG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F62C0"/><stop offset="1" stop-color="#173F8C"/></linearGradient>
+<linearGradient id="metalG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8994A1"/><stop offset=".32" stop-color="#EEF2F6"/><stop offset=".6" stop-color="#BDC6D0"/><stop offset="1" stop-color="#78838F"/></linearGradient>
+</defs></svg>
+
+<script>
+{
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const rr = (a, b) => a + (b - a) * rnd();
+const f1 = (v) => v.toFixed(1);
+
+/* ---------- géométrie : tête de profil tournée vers la droite, thorax vu de face (repère 400 × 400) ---------- */
+const UPPER_TAIL = 'L232 130 C218 130 211 134 209 146 L207 176 L200 252';
+const UPPER = 'M247 130 ' + UPPER_TAIL;
+const NOZ = 'M298 130 L247 130 ' + UPPER_TAIL;
+const CARINA = { x: 200, y: 252 };
+const LUNG_R = 'M158 212 C172 208 186 218 190 236 L192 262 C194 290 196 320 194 350 C176 342 150 346 124 360 C112 320 114 260 128 232 C136 218 146 212 158 212 Z';
+const LUNG_L = 'M242 212 C254 212 266 220 274 234 C288 262 290 320 280 360 C262 348 240 344 222 350 C226 330 214 318 216 298 C214 278 208 252 210 236 C212 220 226 212 242 212 Z';
+const BODY = 'M190 30 C222 28 240 42 244 60 C246 70 246 78 248 84 C254 94 262 103 266 110 C268 115 262 118 255 118 C254 121 256 123 257 125 C260 127 259 130 255 131 L255 132 C259 133 259 138 255 140 C250 142 250 145 252 148 C256 154 252 162 244 165 C234 168 230 172 228 180 L226 196 C240 202 270 206 292 214 C306 220 314 234 314 252 L318 400 L82 400 L86 252 C86 234 94 220 108 214 C130 206 160 202 172 196 L172 178 C170 170 166 164 160 160 C140 150 128 126 128 100 C128 58 152 30 190 30 Z';
+const HAIR = 'M246 60 C244 40 222 24 190 24 C150 24 122 52 122 96 C122 120 128 140 140 154 C142 140 144 126 150 112 C152 100 158 90 166 84 C176 78 186 74 198 72 C212 70 222 68 232 64 C238 62 243 63 246 60 Z';
+const IN_MOUTH = { x: 246, y: 130 }, AWAY = { x: 286, y: 268 };
+
+/* Arbre bronchique : bronches souches et lobaires placées à la main, puis ramifications tirées au hasard (graine fixe).
+   Chaque branche n'est acceptée que si elle reste dans le poumon, à distance du bord : aucune ne dépasse. */
+function buildTree() {
+  const cv = document.createElement('canvas').getContext('2d');
+  const lungs = { R: new Path2D(LUNG_R), L: new Path2D(LUNG_L) };
+  const ok = (side, x, y, m) => [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m], [m * 0.7, m * 0.7], [-m * 0.7, m * 0.7], [m * 0.7, -m * 0.7], [-m * 0.7, -m * 0.7]]
+    .every(([dx, dy]) => cv.isPointInPath(lungs[side], x + dx, y + dy));
+  const segs = [], leaves = [];
+  const add = (a, b, w, chain) => { segs.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, w }); return chain.concat([b]); };
+  const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+  seed = 4242;
+  function grow(side, from, a0, len, w, gen, chain) {
+    if (gen === 0) { leaves.push(chain); return; }
+    const n = gen >= 3 && rnd() < 0.35 ? 3 : 2;
+    let grew = 0;
+    for (let k = 0; k < n; k++) {
+      const spread = n === 2 ? (k ? 1 : -1) * rr(0.32, 0.58) : (k - 1) * rr(0.45, 0.62);
+      const a = a0 + spread + rr(-0.08, 0.08);
+      let L = len * rr(0.86, 1.04), tip = null;
+      for (let tries = 0; tries < 5 && !tip; tries++, L *= 0.75) {
+        const p = { x: from.x + Math.cos(a) * L, y: from.y + Math.sin(a) * L };
+        const mid = { x: (from.x + p.x) / 2, y: (from.y + p.y) / 2 };
+        if (L > 3 && ok(side, p.x, p.y, 4 + w * 0.5) && ok(side, mid.x, mid.y, 2.5)) tip = p;
+      }
+      if (!tip) continue;
+      grew++;
+      grow(side, tip, a, len * 0.74, w * 0.7, gen - 1, add(from, tip, w, chain));
+    }
+    if (!grew) leaves.push(chain);
+  }
+  const C = CARINA, HR = { x: 178, y: 266 }, HL = { x: 222, y: 270 };
+  const chR = add(C, HR, 8.5, [C]), chL = add(C, HL, 8.5, [C]);
+  const RU = { x: 156, y: 238 }, RI = { x: 174, y: 290 }, RM = { x: 148, y: 304 }, RL = { x: 168, y: 326 };
+  const LU = { x: 246, y: 238 }, LG = { x: 254, y: 292 }, LL = { x: 240, y: 326 };
+  grow('R', RU, ang(HR, RU), 17, 4, 4, add(HR, RU, 5.8, chR));
+  const chRI = add(HR, RI, 6.4, chR);
+  grow('R', RM, ang(RI, RM), 15, 3.4, 3, add(RI, RM, 4.6, chRI));
+  grow('R', RL, ang(RI, RL), 18, 3.8, 4, add(RI, RL, 5.4, chRI));
+  grow('L', LU, ang(HL, LU), 17, 4, 4, add(HL, LU, 5.8, chL));
+  grow('L', LG, ang(HL, LG), 15, 3.4, 3, add(HL, LG, 4.6, chL));
+  grow('L', LL, ang(HL, LL), 18, 3.8, 4, add(HL, LL, 5.4, chL));
+  return { segs, leaves };
+}
+
+/* trajets du nuage : de la buse de l'aérosol jusqu'au bout de chaque bronche */
+function buildPaths(T) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.style.position = 'absolute';
+  document.body.appendChild(svg);
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', NOZ); svg.appendChild(p);
+  const L = p.getTotalLength(), up = [];
+  for (let l = 0; l < L; l += 2) { const q = p.getPointAtLength(l); up.push([q.x, q.y]); }
+  up.push([CARINA.x, CARINA.y]);
+  svg.remove();
+  const mk = (pts) => {
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { pts, cum, L: cum[cum.length - 1] };
+  };
+  const upPath = mk(up);
+  const paths = T.leaves.map((chain) => {
+    const pts = up.slice();
+    for (let i = 1; i < chain.length; i++) {
+      const a = chain[i - 1], b = chain[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2));
+      for (let k = 1; k <= n; k++) pts.push([lerp(a.x, b.x, k / n), lerp(a.y, b.y, k / n)]);
+    }
+    return mk(pts);
+  });
+  const at = (fn) => upPath.cum[up.findIndex(fn)];
+  return { paths, lipsL: at(([x]) => x <= 246), mouthEndL: at(([x]) => x <= 216), throatL: at(([x, y]) => x < 216 && y >= 150), carinaL: upPath.L };
+}
+
+function lungXY(x, y, lung) {
+  const sx = 0.96 + 0.04 * lung, sy = 0.9 + 0.1 * lung;
+  return [CARINA.x + (x - CARINA.x) * sx, CARINA.y + (y - CARINA.y) * sy];
+}
+
+function treeMarkup(T) {
+  const line = (s, w) => `<line x1="${f1(s.x1)}" y1="${f1(s.y1)}" x2="${f1(s.x2)}" y2="${f1(s.y2)}" stroke-width="${w.toFixed(2)}"/>`;
+  return `<g class="br-o">${T.segs.map((s) => line(s, s.w + 1.5)).join('')}</g><g class="br-i">${T.segs.map((s) => line(s, s.w * 0.5)).join('')}</g>`;
+}
+function ringsMarkup() {
+  let s = '';
+  for (let y = 184; y <= 244; y += 6) { const x = 207 - ((y - 176) * 7) / 76; s += `<line x1="${f1(x - 7.2)}" y1="${y}" x2="${f1(x + 7.2)}" y2="${y}"/>`; }
+  return `<g class="rings">${s}</g>`;
+}
+
+function sceneMarkup(opt) {
+  return `
+  <g>
+    <path class="skin" d="${BODY}"/>
+    <path class="crease" d="M112 256 C114 300 113 350 110 400 M288 256 C286 300 287 350 290 400 M186 207 C164 210 140 212 118 220 M214 207 C236 210 260 212 282 220"/>
+    <path class="hair" d="${HAIR}"/>
+    <path class="hair" d="M198 84 C201 90 201 96 199 101 C197 96 196 90 198 84 Z"/>
+    <path class="strand" d="M148 62 C168 48 196 42 222 46 M136 84 C146 68 166 58 188 56 M130 108 C134 92 142 80 154 72"/>
+    <path class="skin" d="M182 92 C196 90 200 118 186 124 C180 116 178 102 182 92 Z"/>
+    <path class="crease" d="M185 98 C191 100 191 110 186 114"/>
+    <path class="brow" d="M228 77 C234 73 242 73 247 76"/>
+    <path class="sclera" d="M230 87 C234 83 241 83 244 87 C241 90 234 90 230 87 Z"/><circle class="iris" cx="240" cy="87" r="2.3"/>
+    <path class="crease" d="M229 85 C234 81 241 81 245 85"/>
+    <path class="crease" d="M259 115 C257 117 254 117 252 115"/>
+    <path class="lip" d="M257 125 C260 127 259 130 255 131 L249 131 C251 128 254 126 257 125 Z"/>
+    <path class="lip" d="M249 132 L255 132 C259 133 259 138 255 140 C252 139 250 136 249 132 Z"/>
+  </g>
+  <path class="heart" d="M195 290 C204 279 226 280 236 293 C244 305 239 326 224 334 C210 341 195 333 192 318 C190 307 191 297 195 290 Z"/>
+  <g data-r="lungs">
+    <path class="lung" d="${LUNG_R}"/><path class="lung" d="${LUNG_L}"/>
+    <path class="alv" d="${LUNG_R}"/><path class="alv" d="${LUNG_L}"/>
+    <path class="fis" d="M120 290 C140 284 166 282 190 284 M126 350 C140 326 160 300 184 268 M276 350 C262 320 240 290 216 266"/>
+    <path class="dia" d="M114 366 C140 344 178 346 198 356 C222 346 262 342 288 366"/>
+    ${treeMarkup(T)}
+  </g>
+  <path class="nas-o" d="M256 113 C246 108 232 105 222 107 C214 109 210 116 210 130"/><path class="nas-i" d="M256 113 C246 108 232 105 222 107 C214 109 210 116 210 130"/>
+  <path class="lum-o" d="${UPPER}"/>${ringsMarkup()}<path class="lum-i" d="${UPPER}"/>
+  <path class="tongue" d="M218 141 C224 135 238 135 248 139 C247 146 236 154 224 156 C214 157 210 150 218 141 Z"/>
+  <path class="palate" d="M246 121 L222 120"/><path class="softp" d="M222 120 C216 121 212 125 212 132"/>
+  <path class="softp" d="M215 162 C219 158 221 153 220 148"/>
+  <rect class="tooth" x="245" y="123.5" width="3.6" height="5.5" rx="1"/><rect class="tooth" x="245" y="132.5" width="3.6" height="5" rx="1"/>
+  <path class="flow" data-r="flow" d="${UPPER}" opacity="0"/>
+  <ellipse class="glow" data-r="glow" cx="${opt.glow ? opt.glow[0] : 0}" cy="${opt.glow ? opt.glow[1] : 0}" rx="${opt.glow ? opt.glow[2] : 0}" ry="${opt.glow ? opt.glow[3] : 0}" opacity="0"/>
+  <ellipse data-r="mouth" cx="252" cy="131" rx="3.2" ry="0" fill="#5A2A2A"/>
+  <g data-r="chev">${[0, 1, 2].map(() => '<path class="chev" d="M0 -6 L6 0 L0 6" opacity="0"/>').join('')}</g>
+  <g data-r="parts"></g>
+  <g data-r="inh">
+    <path class="skin" d="M66 -98 C84 -110 104 -102 106 -82 L108 2 C108 20 96 30 80 30 L66 30 Z"/>
+    <g data-r="can"><rect class="metal" x="45" y="-104" width="24" height="48" rx="5"/><rect class="metal-d" x="45" y="-104" width="24" height="6" rx="3"/></g>
+    <rect class="blue-h" x="0" y="-11" width="50" height="22" rx="5"/>
+    <rect class="blue" x="40" y="-66" width="34" height="80" rx="7"/>
+    <rect x="45" y="-61" width="5" height="70" rx="2.5" fill="#FFFFFF" opacity=".2"/>
+    <ellipse class="hole" cx="2.5" cy="0" rx="2.4" ry="8.4"/>
+    <g data-r="finger"><rect class="skin" x="46" y="-119" width="56" height="16" rx="8"/><rect class="nail" x="48" y="-118" width="10" height="5" rx="2.5"/></g>
+    <rect class="skin" x="38" y="13" width="64" height="15" rx="7.5"/><rect class="nail" x="40" y="22" width="10" height="5" rx="2.5"/>
+    <rect class="skin" x="60" y="-50" width="26" height="14" rx="7"/><rect class="skin" x="60" y="-34" width="26" height="14" rx="7"/><rect class="skin" x="62" y="-18" width="24" height="13" rx="6.5"/>
+    <g data-r="cap"><rect class="blue-d" x="-8" y="-13" width="22" height="26" rx="6"/></g>
+    <g data-r="check" opacity="0"><circle class="okc" cx="3" cy="0" r="16"/><path class="okm" d="M-26 -26 L-20 -20 L-10 -32"/></g>
+  </g>
+  <g data-r="lips" opacity="0">
+    <path class="lip" d="M243 119 C246 113 255 112 261 116 C263 118 262 120 260 121 L243 121 Z"/>
+    <path class="lip" d="M243 139 L260 139 C263 141 262 145 259 147 C253 150 246 148 243 143 Z"/>
+  </g>
+  <g data-r="clouds">${[0, 1, 2, 3].map(() => '<circle class="cloud" r="0" opacity="0"/>').join('')}</g>
+  ${opt.labels ? `<g data-r="labels">
+    <path class="lead-l" d="M70 136 L232 131"/><text class="lbl" x="8" y="141">Bouche</text>
+    <path class="lead-l" d="M60 166 L209 156"/><text class="lbl" x="8" y="171">Gorge</text>
+    <path class="lead-l" d="M72 196 L204 196"/><text class="lbl" x="8" y="201">Trachée</text>
+    <path class="lead-l" d="M82 268 L176 266"/><text class="lbl" x="8" y="273">Bronches</text>
+    <path class="lead-l" d="M74 326 L128 326"/><text class="lbl" x="8" y="331">Poumon</text>
+  </g>` : ''}
+  ${opt.timer ? `<g data-r="timer" transform="translate(52 56)" opacity="0">
+    <circle class="ring-b" r="26"/><circle class="ring-v" data-r="ring" r="26" transform="rotate(-90)" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+    <text class="ring-n" data-r="num" text-anchor="middle" y="8">0</text>
+    <text class="lbl" data-r="tlabel" text-anchor="middle" y="50"></text>
+  </g>` : ''}`;
+}
+
+const T = buildTree();
+const P = buildPaths(T);
+
+class Scene {
+  constructor(svg, makeParts, opt) {
+    this.opt = opt;
+    svg.innerHTML = sceneMarkup(opt);
+    const r = (k) => svg.querySelector(`[data-r="${k}"]`);
+    this.el = {};
+    ['lungs', 'flow', 'glow', 'mouth', 'chev', 'parts', 'inh', 'can', 'finger', 'cap', 'check', 'lips', 'clouds', 'labels', 'timer', 'ring', 'num', 'tlabel'].forEach((k) => { this.el[k] = r(k); });
+    this.parts = makeParts();
+    this.dots = this.parts.map((p) => {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('r', p.r.toFixed(2)); c.setAttribute('class', 'pt'); c.setAttribute('opacity', '0');
+      this.el.parts.appendChild(c);
+      return c;
+    });
+    this.chev = [...this.el.chev.children];
+    this.clouds = [...this.el.clouds.children];
+  }
+
+  partXY(pt, c, lung) {
+    const S = P.paths[pt.b];
+    const p = seg(c, pt.delay, pt.delay + pt.dur), len = easeOut(p) * pt.stop;
+    let lo = 0, hi = S.cum.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (S.cum[mid] <= len) lo = mid; else hi = mid; }
+    const a = S.pts[lo], b = S.pts[hi], u = clamp((len - S.cum[lo]) / (S.cum[hi] - S.cum[lo] || 1));
+    let x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u);
+    const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+    const inTree = len > P.carinaL, amp = inTree ? 1 : 3.5;
+    x += (-dy / n) * pt.jit * amp; y += (dx / n) * pt.jit * amp;
+    let op = 0.92;
+    if (pt.escape && c > pt.escape) {
+      const k = c - pt.escape;
+      x += k * 0.05; y += -k * 0.01 + Math.sin((k + pt.delay * 9) / 260) * 2;
+      op *= 1 - seg(k, 500, 1700);
+    }
+    if (inTree) [x, y] = lungXY(x, y, lung);
+    return { x, y, p, op };
+  }
+
+  render(s, clock) {
+    const e = this.el;
+    let x = lerp(AWAY.x, IN_MOUTH.x, s.m), y = lerp(AWAY.y, IN_MOUTH.y, s.m), rot = 0;
+    if (s.shake) {
+      const ph = (s.sh / 1000) * 2 * Math.PI * 4.5, a = Math.min(1, s.sh / 250) * (1 - seg(s.sh, 2100, 2350));
+      y += Math.sin(ph) * 9 * a; rot = Math.sin(ph) * 7 * a;
+    }
+    e.inh.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${rot.toFixed(2)} 56 -40)`);
+    e.cap.setAttribute('transform', `translate(${(-34 * s.cap).toFixed(2)} ${(22 * s.cap).toFixed(2)})`);
+    e.cap.setAttribute('opacity', (1 - s.cap).toFixed(3));
+    const pr = `translate(0 ${(6 * s.press).toFixed(2)})`;
+    e.can.setAttribute('transform', pr); e.finger.setAttribute('transform', pr);
+    e.check.setAttribute('opacity', s.check.toFixed(3));
+    e.lips.setAttribute('opacity', seg(s.m, 0.85, 1).toFixed(3));
+    const sx = 0.96 + 0.04 * s.lung, sy = 0.9 + 0.1 * s.lung;
+    e.lungs.setAttribute('transform', `translate(${CARINA.x} ${CARINA.y}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-CARINA.x} ${-CARINA.y})`);
+    const fl = Math.abs(s.flow);
+    e.flow.setAttribute('opacity', (0.95 * Math.min(1, fl)).toFixed(3));
+    e.flow.setAttribute('stroke-dashoffset', (-(clock / 1000) * 26 * s.flowSpeed * Math.sign(s.flow || 1)).toFixed(1));
+    e.mouth.setAttribute('ry', (4.2 * s.mouth * (1 - s.m)).toFixed(2));
+    this.chev.forEach((c, i) => {
+      if (s.flow < 0 && s.m < 0.2) {
+        const ph = (clock / 900 + i / 3) % 1;
+        c.setAttribute('transform', `translate(${(264 + ph * 44).toFixed(1)} 131)`);
+        c.setAttribute('opacity', ((1 - ph) * 0.9 * fl).toFixed(3));
+      } else c.setAttribute('opacity', '0');
+    });
+    e.glow.setAttribute('opacity', (0.34 * s.glow).toFixed(3));
+    const c = s.puff;
+    this.parts.forEach((pt, i) => {
+      const d = this.dots[i];
+      if (c == null || c < pt.delay) { d.setAttribute('opacity', '0'); return; }
+      const q = this.partXY(pt, c, s.lung);
+      d.setAttribute('cx', q.x.toFixed(2)); d.setAttribute('cy', q.y.toFixed(2));
+      d.setAttribute('opacity', (q.op * s.fade).toFixed(3));
+      if (this.opt.warn) d.setAttribute('class', q.p >= 1 && pt.kind !== 'lung' ? 'pt warn' : 'pt');
+    });
+    this.clouds.forEach((cl, k) => {
+      if (c == null || c > 650) { cl.setAttribute('opacity', '0'); return; }
+      cl.setAttribute('cx', (296 - k * 13 - c * 0.04).toFixed(1));
+      cl.setAttribute('cy', (130 + (k - 1.5) * 2.5).toFixed(1));
+      cl.setAttribute('r', (3 + k * 1.6 + c * 0.014).toFixed(1));
+      cl.setAttribute('opacity', (0.42 * (1 - c / 650)).toFixed(3));
+    });
+    if (e.timer) {
+      if (s.timer) {
+        const tm = s.timer, frac = clamp(tm.v / tm.max);
+        e.timer.setAttribute('opacity', '1');
+        e.ring.setAttribute('stroke-dashoffset', (163.4 * (1 - frac)).toFixed(1));
+        e.num.textContent = `${tm.up ? Math.floor(tm.v) : Math.ceil(tm.v)} s`;
+        e.tlabel.textContent = tm.label;
+      } else e.timer.setAttribute('opacity', '0');
+    }
+  }
+}
+
+/* ---------- les 8 gestes (notice de Ventoline, BDPM 14/10/2026 ; durée d'inspiration : consensus ERS/ISAM 2011) ---------- */
+const base = { m: 0, cap: 1, shake: 0, sh: 0, lung: 0.5, flow: 0, flowSpeed: 1, press: 0, puff: null, mouth: 0, check: 0, timer: null, fade: 1, glow: 0 };
+const S = (o) => Object.assign({}, base, o);
+const STEPS = [
+  { title: 'Retirez le capuchon', text: "Vérifiez que rien n'est coincé dans l'embout buccal.", dur: 2800,
+    state: (t) => S({ cap: ease(seg(t, 300, 1300)), check: seg(t, 1500, 1900) }) },
+  { title: "Agitez bien l'aérosol", text: 'Secouez-le pour mélanger le médicament dans la cartouche.', dur: 2600,
+    state: (t) => S({ shake: 1, sh: t }) },
+  { title: 'Videz vos poumons', text: "Soufflez à fond, en tenant l'aérosol loin de la bouche.", dur: 3200,
+    state: (t) => S({ lung: 0.5 - 0.5 * ease(seg(t, 200, 2700)), flow: t > 200 && t < 2700 ? -1 : 0, mouth: t > 150 && t < 2850 ? 1 : 0 }) },
+  { title: "Serrez l'embout entre vos lèvres", text: 'Gardez la cartouche vers le haut.', dur: 2000,
+    state: (t) => S({ m: ease(seg(t, 150, 1300)), lung: 0 }) },
+  { title: 'Commencez à inspirer, puis appuyez', text: "Appuyez une fois sur la cartouche, tout en continuant d'inspirer par la bouche.", dur: 1900,
+    state: (t) => S({ m: 1, lung: 0.22 * seg(t, 0, 1900), flow: 1, press: seg(t, 500, 650) - seg(t, 1000, 1150), puff: t >= 560 ? t - 560 : null, timer: { v: t / 1000, max: 5, label: 'inspiration', up: true } }) },
+  { title: 'Inspirez lentement et à fond', text: "Pendant 4 à 5 secondes (2 à 3 pour un enfant) : le nuage descend jusqu'aux bronches.", dur: 3600,
+    state: (t) => S({ m: 1, lung: 0.22 + 0.78 * ease(seg(t, 0, 3200)), flow: 1 - seg(t, 3200, 3500), puff: 1340 + t, timer: { v: Math.min(5, 1.9 + t / 1000), max: 5, label: 'inspiration', up: true } }) },
+  { title: 'Retenez votre respiration', text: "Retirez l'embout de la bouche et bloquez votre souffle au moins 10 secondes.", dur: 10900,
+    state: (t) => S({ m: 1 - ease(seg(t, 0, 700)), lung: 1, puff: 99999, timer: { v: 10 - clamp((t - 800) / 1000, 0, 10), max: 10, label: 'souffle bloqué', up: false } }) },
+  { title: 'Respirez normalement, rebouchez', text: "Besoin d'une 2e bouffée ? Recommencez à l'étape 2. Remettez ensuite le capuchon.", dur: 3400,
+    state: (t) => S({ lung: 1 - 0.5 * ease(seg(t, 200, 2000)), flow: t > 200 && t < 2000 ? -0.6 : 0, mouth: t > 150 && t < 2100 ? 0.6 : 0, cap: 1 - ease(seg(t, 2300, 3200)), puff: 99999, fade: 1 - 0.55 * seg(t, 200, 1800) }) }
+];
+const PAUSE = 1600;
+
+/* ---------- nuages : bonne technique, inspiration trop rapide, appui sans inspirer ---------- */
+const NP = P.paths.length;
+const partsGood = () => {
+  seed = 11;
+  return Array.from({ length: 70 }, () => {
+    const b = Math.floor(rnd() * NP), lung = rnd() < 0.7;
+    return { b, kind: lung ? 'lung' : 'upper', stop: lung ? P.paths[b].L - rr(0, 6) : rr(P.lipsL + 4, P.throatL + 40),
+      delay: rr(0, 320), dur: lung ? rr(1900, 3300) : rr(700, 1500), jit: rr(-1, 1), r: lung ? rr(1.7, 2.6) : rr(2, 3) };
+  });
+};
+const partsFast = () => {
+  seed = 23;
+  return Array.from({ length: 60 }, () => {
+    const b = Math.floor(rnd() * NP), lung = rnd() < 0.15;
+    return { b, kind: lung ? 'lung' : 'throat', stop: lung ? P.paths[b].L - rr(0, 10) : P.throatL + rr(-4, 14),
+      delay: rr(0, 100), dur: lung ? rr(500, 800) : rr(230, 480), jit: rr(-1.4, 1.4), r: lung ? rr(1.7, 2.6) : rr(2, 3.2) };
+  });
+};
+const partsNoBreath = () => {
+  seed = 31;
+  return Array.from({ length: 60 }, () => {
+    const b = Math.floor(rnd() * NP), mouth = rnd() < 0.82;
+    return { b, kind: mouth ? 'mouth' : 'upper', stop: mouth ? rr(P.lipsL + 2, P.mouthEndL) : rr(P.mouthEndL, P.throatL + 18),
+      delay: rr(0, 200), dur: rr(500, 1000), jit: rr(-1.5, 1.5), r: rr(2, 3.2), escape: mouth && rnd() < 0.6 ? 2640 + rr(0, 400) : 0 };
+  });
+};
+const ERR_A = { loop: 5600, state: (t) => S({ m: 1, lung: t < 400 ? 0 : t < 1000 ? easeOut(seg(t, 400, 1000)) : 1 - seg(t, 4600, 5400), flow: t >= 400 && t < 1000 ? 1 : 0, flowSpeed: 4, press: seg(t, 430, 560) - seg(t, 800, 930), puff: t >= 480 ? t - 480 : null, glow: seg(t, 1100, 1500) * (1 - seg(t, 4800, 5400)), fade: 1 - seg(t, 4800, 5400) }) };
+const ERR_B = { loop: 6400, state: (t) => S({ m: 1 - ease(seg(t, 2600, 3200)), lung: 0.15, press: seg(t, 500, 630) - seg(t, 900, 1030), puff: t >= 560 ? t - 560 : null, mouth: t > 3200 && t < 5600 ? 0.7 : 0, glow: seg(t, 1300, 1700) * (1 - seg(t, 3000, 3600)), fade: 1 - seg(t, 5400, 6200) }) };
+
+/* ---------- interface ---------- */
+const main = new Scene(document.getElementById('scene'), partsGood, { labels: true, timer: true });
+const errA = new Scene(document.getElementById('err-a'), partsFast, { warn: true, glow: [210, 152, 11, 16] });
+const errB = new Scene(document.getElementById('err-b'), partsNoBreath, { warn: true, glow: [232, 130, 20, 8] });
+
+const $ = (id) => document.getElementById(id);
+const stepsEl = $('steps');
+stepsEl.innerHTML = STEPS.map((s, i) => `<li><button type="button" data-i="${i}" aria-label="Étape ${i + 1} : ${s.title}"><span class="n">${i + 1}</span><span class="t">${s.title}</span></button></li>`).join('');
+const stepBtns = [...stepsEl.querySelectorAll('button')];
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+
+let cur = 0, t0 = performance.now(), playing = !reduce, seen = new Set([0]), frozen = null;
+
+function setPlay(on) {
+  playing = on;
+  $('play').innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+  $('play').setAttribute('aria-label', on ? 'Mettre en pause' : (cur === STEPS.length - 1 ? 'Revoir depuis le début' : 'Lecture continue'));
+}
+function show(i) {
+  cur = i; t0 = performance.now(); seen.add(i); frozen = null;
+  const s = STEPS[i];
+  $('st-count').textContent = `Étape ${i + 1} sur ${STEPS.length}`;
+  $('st-title').textContent = s.title;
+  $('st-text').textContent = s.text;
+  stepBtns.forEach((b, k) => {
+    if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    b.classList.toggle('seen', seen.has(k) && k !== i);
+  });
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === STEPS.length - 1;
+  if (reduce) main.render(s.state(s.dur), 0);
+}
+$('prev').addEventListener('click', () => { setPlay(false); show(Math.max(0, cur - 1)); });
+$('next').addEventListener('click', () => { setPlay(false); show(Math.min(STEPS.length - 1, cur + 1)); });
+$('play').addEventListener('click', () => {
+  if (playing) { setPlay(false); return; }
+  show(cur === STEPS.length - 1 ? 0 : cur);
+  setPlay(true);
+});
+stepsEl.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) { setPlay(false); show(+b.dataset.i); } });
+$('labels').addEventListener('change', (ev) => { if (main.el.labels) main.el.labels.style.display = ev.target.checked ? '' : 'none'; });
+
+/* cartouches agitée / pas agitée */
+{
+  seed = 5;
+  const g = document.getElementById('mix');
+  const can = (x0, label, settled) => {
+    let s = `<rect class="metal" x="${x0}" y="110" width="88" height="190" rx="18"/><rect class="metal-d" x="${x0}" y="110" width="88" height="18" rx="9"/>`;
+    for (let k = 0; k < 46; k++) {
+      const x = x0 + 12 + rnd() * 64;
+      const y = settled ? 268 + rnd() * 22 - (k % 3) * 6 : 140 + rnd() * 148;
+      s += `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
+    }
+    return s + `<text class="lbl" x="${x0 + 44}" y="338" text-anchor="middle" style="stroke:var(--panel)">${label}</text>`;
+  };
+  g.innerHTML = can(78, 'Agitée', false) + can(232, 'Pas agitée', true);
+}
+
+/* boucle d'animation */
+const errVisible = new Map([[errA, false], [errB, false]]);
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+    errVisible.set(en.target.id === 'err-a' ? errA : errB, en.isIntersecting);
+  }));
+  io.observe(document.getElementById('err-a')); io.observe(document.getElementById('err-b'));
+} else { errVisible.set(errA, true); errVisible.set(errB, true); }
+
+function frame(now) {
+  const s = STEPS[cur], t = frozen != null ? frozen : now - t0;
+  main.render(s.state(Math.min(t, s.dur)), frozen != null ? frozen : now);
+  if (playing && t >= s.dur + PAUSE) {
+    if (cur < STEPS.length - 1) show(cur + 1); else setPlay(false);
+  }
+  [[errA, ERR_A], [errB, ERR_B]].forEach(([sc, def]) => { if (errVisible.get(sc)) sc.render(def.state(now % def.loop), now); });
+  requestAnimationFrame(frame);
+}
+
+window.ventoSeek = (i, t) => { setPlay(false); show(i); frozen = t; const s = STEPS[i]; main.render(s.state(Math.min(t, s.dur)), t); };
+window.ventoErr = (k, t) => { const [sc, def] = k === 'a' ? [errA, ERR_A] : [errB, ERR_B]; errVisible.set(sc, false); sc.render(def.state(t), t); };
+
+setPlay(playing);
+show(0);
+if (reduce) {
+  errA.render(ERR_A.state(3000), 0);
+  errB.render(ERR_B.state(2400), 0);
+} else {
+  requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
