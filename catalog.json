@@ -1,6 +1,6 @@
 {
   "_aide": "Catalogue LeSacA Hub. Voir LISEZMOI.md, section « Ajouter un contenu ». Les empreintes de codes se calculent dans atelier.html.",
-  "miseAJour": "10/12/2026",
+  "miseAJour": "22/12/2026",
   "sel": "lesaca-hub",
   "editeur": "Dr Julien LESACA",
   "confidentialite": "LeSacA Hub ne vous demande ni nom, ni adresse e-mail, ni numéro de sécurité sociale. L'application ne crée pas de compte.\n\n## Ce qui reste sur votre téléphone\n- La liste de vos parcours.\n- Les contenus que vous avez déjà ouverts (la coche verte).\n- Une copie des contenus pour les lire sans connexion.\n\n## Ce que voit le serveur\n- Votre code est vérifié sur le téléphone. Il n'est jamais envoyé au serveur.\n- Tous les téléphones téléchargent le même catalogue : le serveur ne sait pas quels parcours vous avez ouverts.\n- Comme pour tout site web, l'hébergeur enregistre des journaux techniques : adresse IP, fichiers demandés. Une vidéo se charge au moment où vous la lancez, sa demande apparaît donc dans ces journaux.\n\n## Tout effacer\nRetirez vos parcours depuis leur page, ou désinstallez l'application.",
@@ -36,6 +36,37 @@
             "fonts/nunito-latin-ext-800-normal.woff2",
             "fonts/nunito-latin-900-normal.woff2",
             "fonts/nunito-latin-ext-900-normal.woff2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inhalation-bebe",
+      "titre": "La chambre d'inhalation",
+      "sousTitre": "Bébé et jeune enfant",
+      "resume": "Donner un traitement inhalé à un bébé, étape par étape, avec la chambre et son masque.",
+      "description": "Une animation en 8 étapes, de la préparation de l'aérosol-doseur au nettoyage de la chambre.",
+      "codes": [
+        "fc68e460de6fff260206a453199f8df8da85601a6a765aac530f59c0191bfec4"
+      ],
+      "contenus": [
+        {
+          "type": "texte",
+          "titre": "Avant de commencer",
+          "duree": "1 min",
+          "texte": "Votre médecin a prescrit un traitement inhalé avec une chambre d'inhalation et un masque. Avant 5 ans, c'est le dispositif recommandé en premier choix pour les traitements inhalés.\n\n- Suivez l'ordonnance : nombre de bouffées, nombre de fois par jour.\n- Lisez aussi la notice de votre chambre : les modèles diffèrent un peu.\n- Touchez **Suivant** pour avancer dans l'animation, ou cochez l'enchaînement automatique.\n\n## Important\nSi la gêne respiratoire ne cède pas ou s'aggrave malgré le traitement, appelez votre médecin. En cas d'urgence, appelez le 15 ou le 112."
+        },
+        {
+          "type": "module",
+          "titre": "La chambre d'inhalation, étape par étape",
+          "fichier": "content/inhalation-bebe/chambre-inhalation-bebe.html",
+          "duree": "8 étapes, 3 min",
+          "ressources": [
+            "fonts/atkinson.css",
+            "fonts/atkinson-hyperlegible-latin-400-normal.woff2",
+            "fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2",
+            "fonts/atkinson-hyperlegible-latin-700-normal.woff2",
+            "fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2"
           ]
         }
       ]
